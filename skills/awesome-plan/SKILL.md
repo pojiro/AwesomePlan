@@ -52,7 +52,7 @@ Separate records strictly into two classes to prevent stale nodes in context:
 ```yaml
 ---
 id: ws001p002
-type: phase # master | ws | phase | design | queue | review | tool | bug
+type: phase # config | guardrail | master | ws | phase | design | queue | review | tool | bug
 status: planned
 parent: ws001
 depends_on: [ws001p001, t001]
