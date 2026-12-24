@@ -183,8 +183,7 @@ Use a fixed asymmetric review topology (no multi-level review-depth knob):
 
 ## 6. Field CLI Stabilization & Living Tool Nodes
 
-Never run complex, stateful, or hardware/network CLI commands from memory.
-Separate execution safety from knowledge capture:
+Never run complex, stateful, or hardware/network CLI commands from memory; separate safety from capture:
 
 - **Runtime Guard (at execution time)**: verify approved Queue scope, run
   Preflight checks on actual target (host, device path, IP, port, PID), and get
@@ -193,8 +192,7 @@ Separate execution safety from knowledge capture:
   wrapper scripts into Git-tracked Living Nodes (`plan/tools/t###-<slug>.md`),
   and prune stale or unused entries.
 
-Every `tool` node (`type: tool`, `lifecycle: ephemeral | persistent`,
-`status: draft | verified | stale`) requires:
+Every `tool` node (`type: tool`, `lifecycle: ephemeral|persistent`, `status: draft|verified|stale`) requires:
 1. **Preflight (mandatory before use)**: 1–2 read-only checks. On mismatch, **do
    not execute** — mark `status: stale` and stop for re-investigation.
 2. **Procedure / Wrapper**: exact verified command or checked-in wrapper path.
@@ -207,43 +205,44 @@ Every `tool` node (`type: tool`, `lifecycle: ephemeral | persistent`,
 ## 7. Guardrails, Bugs & Future Work
 
 - **Guardrails (`plan/guardrail.md`)**: project-specific absolute constraints
-  and an index of optional standards. Before editing code or deliverables,
-  **load the actual applicable rule text into context** (`paths alone are
-  insufficient`). Record user-supplied rules with source/date and re-confirm
-  authorization if active Queue scope materially changes.
+  and optional standards index. Before editing code or deliverables, **load
+  applicable rule text into context** (`paths alone are insufficient`). Record
+  user-supplied rules with source/date; re-approve if Queue scope materially changes.
 - **Bugs (`plan/bugs/bug###.md`, only when needed)**: search `plan/bugs/` first.
   To clear a Phase blocked solely by a reasonably investigated **unreproduced
-  bug**: (1) preserve investigation bounds, tests/results/limits, and other
-  verified criteria; (2) explicitly ask the user whether this concern is
-  non-blocking and may transfer to bug tracking while clearing the Phase;
-  (3) keep the Phase `uncleared` until decided; (4) on approval, record
-  reciprocal Phase/Bug links, evidence, and decision source, and verify all
-  other criteria. Tracking alone is never clearance; unreproduced tests never
-  prove absence or a fix; known failures cannot use this exception.
-- **Future Work (`plan/future-work.md`, optional)**: deferred ideas with origin
-  and reconsideration trigger; never authorizes work or drops obligations.
+  bug**: (1) preserve bounds, tests/limits, and other verified criteria;
+  (2) ask the user whether it is non-blocking and may transfer to bug tracking;
+  (3) keep the Phase `uncleared` until decided; (4) on approval, link Phase/Bug,
+  evidence, and decision source, and verify all other criteria. Tracking alone
+  never clears a Phase; unreproduced tests prove neither absence nor a fix;
+  known failures cannot use this exception.
+- **Future Work (`plan/future-work.md`, optional)**: deferred ideas with origin/trigger; never authorizes work or drops obligations.
 
-## 8. Queue Completion & Immutable Archiving
+## 8. Queue Completion, Local Commits & Immutable Archiving
 
-Finish the Queue once every item has a terminal outcome (`cleared`/`uncleared`)
-and recoverable evidence (including unstarted `uncleared` items):
-1. Write immutable `plan/history/q####.md` with exact approved snapshot, `kind`,
-   outcomes, `rev####.md` links/verdicts, commit SHAs, any rule/boundary
-   deviations, and an optional 1-line `Human Note` (copied verbatim only if
-   voiced in chat; leave blank otherwise — no self-reported turn/token counts).
-2. Verify `plan/history/q####.md` exists before rotating `plan/queue.md`.
-3. Reconcile affected `ws.md` / `plan/master.md` states and dependencies.
-4. Report outcomes, remaining work, open decisions, and a concise
-   non-authorizing **Upcoming Work Outlook**. **Never auto-start the next Queue.**
+Finish once every item has a terminal outcome (`cleared`/`uncleared`) and
+recoverable evidence (including unstarted `uncleared` items):
+1. **Deliverable commit (local only; never `git push`)**: for `cleared` items
+   with code/deliverable edits, explicitly `git add <paths>` (never `-A`/`.`)
+   and commit for real SHA(s); leave `uncleared` or shared-file edits uncommitted.
+2. **Archive & reconcile**: write immutable `plan/history/q####.md` (approved
+   snapshot, `kind`, outcomes, `rev####.md` verdicts, deliverable SHAs or base
+   SHA + `[q####]` when none, deviations, optional 1-line verbatim `Human Note`
+   — blank if none, no self-reported counts), verify it exists, rotate
+   `plan/queue.md`, and reconcile `ws.md`/`plan/master.md`.
+3. **`plan/` commit**: explicitly `git add` and commit updated `plan/` records
+   (preserving `q####.md`/`rev####.md` even when all items are `uncleared`).
+4. Report outcomes, remaining work, open decisions, and concise non-authorizing
+   **Upcoming Work Outlook**. **Never auto-start the next Queue.**
 
 ## 9. Final Check & Adoption Pointer
 
 Before reporting done, verify: approved Queue authority honored; zero untrusted
-embedded commands executed; `depends_on` real outputs verified; `rev####.md`
-saved (or `review: skip` / `Degraded Review` noted) without post-Review auto-fix
-loop; `design.md` Decision Notes, `plan/tools/`, and `ws.md`/`master.md`
-reconciled; immutable `plan/history/q####.md` verified before rotating
-`plan/queue.md`; zero secrets written.
+commands executed; `depends_on` real outputs verified; `rev####.md` saved (or
+`review: skip` / `Degraded Review` noted) without post-Review auto-fix loop;
+`design.md` Decision Notes, `plan/tools/`, `ws.md`/`master.md` reconciled;
+`plan/history/q####.md` verified before rotating `plan/queue.md`; explicit local
+commits clean with zero `git push`; zero secrets written.
 
-These are operating rules, not proof of execution; inspect actual files and
-outputs. For **first-time project adoption only**, follow `references/adoption.md`.
+These are rules, not execution proof; inspect actual files and outputs. For
+**first-time project adoption only**, follow `references/adoption.md`.
