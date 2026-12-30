@@ -3,7 +3,6 @@ id: t001
 type: tool
 lifecycle: persistent
 status: draft # draft | verified | stale
-updated: YYYY-MM-DD
 ---
 
 # t001 — <Persistent Tool / Daemon Name>
@@ -24,8 +23,10 @@ updated: YYYY-MM-DD
 - `<exact verified start command or checked-in wrapper script path>`
 
 ## 4. Explicit Stop & Reset Procedure
-- `<exact command to stop daemon cleanly and remove PID/socket files>`
+- Verify the target command line before killing to avoid PID-reuse accidents:
+  `<e.g., PID="$(cat /tmp/dnsmasq-lab.pid)" && ps -p "$PID" -o args= | grep -q dnsmasq-lab.conf && sudo kill "$PID" && rm -f /tmp/dnsmasq-lab.pid>`
 - Verify stopped: `<read-only verification command>`
+- **Reporting requirement**: If this process remains running when a Queue finishes, list it alongside its exact stop command in the Queue completion report and `plan/history/q####.md`.
 
 ## 5. Gotchas
 - `<known port conflicts, permissions, or environment quirks>`

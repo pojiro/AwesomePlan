@@ -7,13 +7,13 @@ A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris
 
 ## What Changed in `local-only vNext`
 
-- **Single self-contained `SKILL.md` (200–250 lines) + `references/adoption.md`**: Removes ~42% GitHub-only boilerplate and separates one-time onboarding so daily sessions stay compact while avoiding silent rule skips (`paths alone are insufficient`).
-- **2-class file model & 2 mandatory edges**: Strictly separates mutable **Living Nodes** (`master.md`, `ws.md`, `phase`, `design.md` with trailing Decision/Rejection Notes, `plan/tools/`) from **Immutable Logs** (`plan/history/q####.md`, `rev####.md`). Drops `plan/.sync/state.json` and ever-growing global index tables; uses only `parent` and `depends_on` frontmatter edges.
-- **Two Queue types + Asymmetric Independent Review (1-pass linear flow)**:
-  - `design` Queue (code/device read-only) → **2 fresh independent sub-agents** (Spec/Consistency + Critical/Risk) → record `rev####.md` → **stop** for human judgment.
-  - `implement` Queue → implement & verify → **1 fresh independent sub-agent** (ordered 2-part checklist) → record `rev####.md` → **stop** (no post-Review auto-fix loop).
-- **Field CLI stabilization with Living `tool` nodes**: Separates execution-time **Runtime Guards** from post-verification **Tool Ratcheting** into `plan/tools/t###-<slug>.md` with explicit Preflight checks and `ephemeral` vs `persistent` lifecycles.
-- **Strict runtime/maintainer separation**: Structured dogfooding guides, anti-KPI-hacking checks, and manual smoke scenarios live under `maintainer/` and are never loaded into target projects.
+- **Self-contained daily `SKILL.md` + 3 on-demand `references/`**: Removes ~42% GitHub-only boilerplate and splits out strictly triggered procedures (`adoption.md`, `review.md`, `cli-tools.md`) while keeping daily safety rules and formats in `SKILL.md` (managed with **1 rule per bullet** and a **soft-trigger size baseline** instead of a cramped hard line cap).
+- **2-class file model & ultra-minimal metadata**: Strictly separates mutable **Living Nodes** (`master.md`, `ws.md`, `phase` [authoritative for Phase status], `design.md` with trailing Decision/Rejection Notes, `plan/tools/`) from **Immutable Logs** (`plan/history/q####.md`, `rev####.md`). Frontmatter uses only `id`, `type`, and `status` (plus `lifecycle` on `tool`); dependencies use body Markdown relative links (`Depends on: ...`). Drops `plan/.sync/state.json` and ever-growing global index tables.
+- **Two semantic Queue types + 1-pass linear flow + On-Demand Orthogonal 3-Pillar Review**:
+  - `design` Queue (design docs & research reports only; zero code/config/`tool`-command/device edits) and `implement` Queue both finish in a single linear pass and print a factual 1-line status (`Review: Not run` / `Hawk's-Eye: Not run`).
+  - Independent reviews (`Design Review`: 2 fresh agents, `Impl Review`: 1 fresh agent where Pillar 3 alone cannot `fail`, `Hawk's-Eye Review`: 1 fresh agent) run **only on explicit human request**, echo the `references/review.md` path on line 1, enforce strict input isolation, save `plan/history/rev####.md`, attach blocking `Open review: rev#### (fail)` markers on `fail`, and never auto-fix.
+- **Field CLI stabilization with Living `tool` nodes**: Separates execution-time **Runtime Guards** from post-verification **Tool Ratcheting** into `plan/tools/t###-<slug>.md` (`implement` Queue required for command changes; `ephemeral` dual idempotent cleanup; `persistent` alive-check, cmdline-verified stop, and mandatory stop-command listing in Queue completion reports).
+- **2-commit local Git workflow & strict runtime/maintainer separation**: Commits cleared deliverables first and `plan/` archives second (never `git push`). Hotfix + event-driven dogfooding guides, anti-KPI-hacking checks, and 6 smoke scenarios live under `maintainer/` and are never loaded into target projects.
 
 ## Repository Layout
 
@@ -23,18 +23,20 @@ AwesomePlan/  (branch: feat/local-only-vnext)
   README.md                              # Overview, setup, and upstream differences
   skills/
     awesome-plan/                        # agentskills.io-compliant skill package
-      SKILL.md                           #   Self-contained daily skill (200–250 lines)
+      SKILL.md                           #   Self-contained daily skill (baseline: 173 lines / 2,199 words / 16,292 bytes)
       references/
-        adoption.md                      #   One-time project onboarding guide
+        adoption.md                      #   One-time project onboarding / legacy migration
+        review.md                        #   On-demand independent review & orthogonal 3 pillars
+        cli-tools.md                     #   Living tool node schema & persistent/ephemeral examples
   templates/
-    AGENTS.md                            # Thin always-loaded constitution (~22 lines)
+    AGENTS.md                            # Thin always-loaded constitution + re-read triggers
     plan-config.md                       # Slim local-only config card (15–20 lines)
     tool-node-persistent.md              # Optional persistent CLI tool node template
     tool-node-ephemeral.md               # Optional ephemeral CLI tool node template
   maintainer/                            # Maintainer-only (never copy to target repos)
-    dogfooding-guide.md                  # Structured dogfooding & 5–10 Queue revision loop
+    dogfooding-guide.md                  # Structured dogfooding & Hotfix/event-driven revision loop
     anti-kpi-hacking-checklist.md        # 4 anti-KPI-hacking principles & counter-metrics
-    sanity-checks.md                     # 5 manual smoke-check scenarios (Stage 2)
+    sanity-checks.md                     # 6 smoke-check scenarios + 3-pillar wording comparison
 ```
 
 ## Installation & Usage
@@ -61,8 +63,8 @@ AwesomePlan/  (branch: feat/local-only-vnext)
 
 If a repository already uses legacy `agents/awesome-plan.md` in `local-only` mode:
 
-1. **Keep all existing IDs and history untouched** (never renumber past `ws###` or `plan/history/q###.md`).
-2. Update `AGENTS.md` to the thin vNext constitution pointing to `awesome-plan/SKILL.md`, and remove/archive legacy `agents/awesome-plan.md`.
+1. **Keep all existing IDs and history untouched** (never renumber past `ws###` or `plan/history/q###.md`; allocate new IDs at existing max + 1).
+2. Update `AGENTS.md` to the thin vNext constitution (including `SKILL.md` re-read triggers) pointing to `awesome-plan/SKILL.md`, and remove/archive legacy `agents/awesome-plan.md`.
 3. Stop updating `plan/.sync/state.json` (delete once unused), slim `plan/config.md` to the 15–20 line card, remove `fg###` IDs from `plan/master.md`, and optionally add `plan/tools/`.
 4. Commit the migration cleanly so `git revert` can roll back in one step if needed.
 

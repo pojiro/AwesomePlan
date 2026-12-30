@@ -25,12 +25,14 @@ planning and Guardrail records only; it never authorizes implementation.
 3. **Discover standards, Guardrails, and CLI workflows**:
    - Summarize discovered coding/doc standards, formatters/linters, and
      non-trivial CLI/device workflows; ask for additional rules or exceptions.
-   - Record absolute project constraints and standard references in
+   - Record absolute project constraints, standard references, and an optional
+     `## Review Focus` section (domain-specific review priorities) in
      `plan/guardrail.md`. Do not perform unrelated style rewrites during
      adoption.
    - If the repository already has repeatable stateful CLI/device scripts, note
-     candidate Living `tool` nodes for `plan/tools/` (mark `draft` until
-     Preflight and execution are verified).
+     candidate Living `tool` nodes for `plan/tools/` (see
+     `references/cli-tools.md`; mark `draft` until Preflight and execution are
+     verified inside an approved `implement` Queue).
 
 4. **Initialize `plan/` records**:
    - Create `plan/config.md` (15–20 lines: project ID, `local-only` mode,
@@ -38,10 +40,13 @@ planning and Guardrail records only; it never authorizes implementation.
      artifact policy, adoption provenance).
    - Create `plan/guardrail.md`, `plan/master.md`, and an unapproved
      `plan/queue.md` (`status: proposed`, empty or explicitly proposed candidate
-     items, `approval: none`) with an honest non-authorizing Outlook.
+     items, `Approval: Pending`) with an honest non-authorizing Outlook.
    - Create justified `plan/ws###-<slug>/ws.md` and near-term
-     `phase###-<slug>.md` files, plus an empty `plan/history/` directory.
-     Include a near-final hawk's-eye audit Phase in multi-phase deliverable WSs.
+     `phase###-<slug>.md` files (minimal frontmatter `id`/`type`/`status` only;
+     body `Depends on:` relative links), plus an empty `plan/history/`
+     directory.
+   - Include a near-final **Integration & Conformance Phase** in multi-phase
+     deliverable WSs.
    - Initial WS/Phase states must be `planning` or `planned` unless real
      repository evidence proves otherwise. Never initialize fictional bugs,
      history, or completion.
@@ -52,12 +57,13 @@ planning and Guardrail records only; it never authorizes implementation.
      `AGENTS.md` (or equivalent entry file) while preserving existing rules.
    - Point `AGENTS.md` to `.agents/skills/awesome-plan/SKILL.md` (repo-bundled)
      or the user's installed global skill (e.g.,
-     `~/.agents/skills/awesome-plan/SKILL.md`), and require reading
-     `plan/config.md`, `plan/guardrail.md`, `plan/master.md`, and
-     `plan/queue.md` at session start.
+     `~/.agents/skills/awesome-plan/SKILL.md`), require reading
+     `plan/config.md`, `plan/guardrail.md`, `plan/master.md`, `plan/queue.md`,
+     and the latest single `plan/history/q####.md` at session start, and
+     include the `SKILL.md` re-read triggers.
 
 6. **Validate and hand off**:
-   - Verify all IDs, `parent`/`depends_on` edges, initial states, unapproved
+   - Verify all IDs, `Depends on:` relative links, initial states, unapproved
      `plan/queue.md`, and zero leaked secrets.
    - Report created paths, assumptions, open decisions, and the next step
      (proposing the first `design` or `implement` Queue for human approval).
@@ -66,10 +72,12 @@ planning and Guardrail records only; it never authorizes implementation.
 
 When upgrading an existing `local-only` Awesome Plan repository to vNext:
 - **Never renumber existing IDs or rewrite past history** (`ws001`,
-  `plan/history/q001.md`, etc. stay intact; new Queue logs may start 4-digit
-  numbering like `q0004.md` or extend naturally on overflow).
-- Replace the `AGENTS.md` entry with the thin vNext constitution and point it to
-  `awesome-plan/SKILL.md`; archive or remove legacy `agents/awesome-plan.md`.
+  `plan/history/q001.md`, etc. stay intact). Allocate new Queue/Review IDs at
+  **existing max + 1** (consistent padding within the repo; extend naturally on
+  overflow without breaking existing links).
+- Replace the `AGENTS.md` entry with the thin vNext constitution (including
+  re-read triggers) and point it to `awesome-plan/SKILL.md`; archive or remove
+  legacy `agents/awesome-plan.md`.
 - Stop updating `plan/.sync/state.json` (remove once unused), slim
   `plan/config.md` by dropping GitHub `N/A` lines, drop `fg###` IDs from
   `plan/master.md`, and optionally seed `plan/tools/`.

@@ -1,7 +1,7 @@
 ---
 id: config
 type: config
-updated: YYYY-MM-DD
+status: active
 ---
 
 # Project Configuration (local-only vNext)
