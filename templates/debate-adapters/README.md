@@ -15,7 +15,7 @@ and pass their paths explicitly via `--agent-a` / `--agent-b`.
 - `$1` (`<prompt-file>`): UTF-8 Markdown prompt for this turn (file-passed, never shell-interpolated).
 - `$2` (`<output-file>`): file path where the adapter writes the agent's UTF-8 Markdown response.
 - `$3` (`<repo-root>`): read-only target repository root.
-- Optional env vars provided by `ap-debate.py`: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`, `AP_DEBATE_STATE_FILE`.
+- Optional env vars provided by `ap-debate.py`: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`, `AP_DEBATE_MODEL` (from `--model-a`/`--model-b`), `AP_DEBATE_EFFORT` (from `--effort-a`/`--effort-b`), `AP_DEBATE_STATE_FILE`.
 - Success requires exit code `0` and a non-empty `<output-file>`.
 
 ## Mandatory Security Rules
@@ -26,6 +26,6 @@ and pass their paths explicitly via `--agent-a` / `--agent-b`.
 
 ## Included Templates
 
-- `claude-readonly.sh` — Claude Code (`claude -p`) restricted to `Read,Grep,Glob` + `plan` mode + `--permission-prompts none` + `--max-budget-usd`.
-- `claude-textonly.sh` — Claude Code (`claude -p`) with `--tools ""` (zero tools; pure text reasoning for `--inline` debates).
-- `agy-plan.sh` — Antigravity CLI (`agy --print=...`) with `--mode plan --sandbox` and session-only `--settings` denying `command`, `write_file`, and `edit_file`.
+- `claude-readonly.sh` — Claude Code (`claude -p`) restricted to `Read,Grep,Glob` + `plan` mode + `--permission-prompts none` + `--max-budget-usd` (honors `AP_DEBATE_MODEL`/`AP_CLAUDE_MODEL` and `AP_DEBATE_EFFORT`/`AP_CLAUDE_EFFORT`).
+- `claude-textonly.sh` — Claude Code (`claude -p`) with `--tools ""` (zero tools; pure text reasoning for `--inline` debates; honors model & effort env vars).
+- `agy-plan.sh` — Antigravity CLI (`agy --print=...`) with `--mode plan --sandbox` and session-only `--settings` denying `command`, `write_file`, and `edit_file` (honors `AP_DEBATE_MODEL`/`AP_AGY_MODEL` and `AP_DEBATE_EFFORT`/`AP_AGY_EFFORT`).

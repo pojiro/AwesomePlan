@@ -211,6 +211,8 @@ def run_adapter(
     slot: str,
     round_num: int,
     timeout_sec: int,
+    model_name: Optional[str] = None,
+    effort_level: Optional[str] = None,
 ) -> Dict[str, object]:
     prompt_file = debate_dir / f"prompt-{slot}-v{round_num:02d}.md"
     raw_out = debate_dir / f"out-{slot}-v{round_num:02d}.tmp"
@@ -227,6 +229,14 @@ def run_adapter(
     env["AP_DEBATE_ROUND"] = str(round_num)
     env["AP_DEBATE_AGENT"] = slot
     env["AP_DEBATE_STATE_FILE"] = str(debate_dir / f"state-{slot}.txt")
+    if model_name:
+        env["AP_DEBATE_MODEL"] = model_name
+    else:
+        env.pop("AP_DEBATE_MODEL", None)
+    if effort_level:
+        env["AP_DEBATE_EFFORT"] = effort_level
+    else:
+        env.pop("AP_DEBATE_EFFORT", None)
 
     t0 = time.monotonic()
     proc: Optional[subprocess.Popen[str]] = None
@@ -341,8 +351,8 @@ def write_summary(
         f"- **Rounds Completed**: `{metadata['rounds_completed']}` / `{metadata['max_rounds']}`",
         f"- **Debate Dir**: `{debate_dir}`",
         f"- **Repository**: `{metadata['repo_root']}`",
-        f"- **Agent A**: `{metadata['name_a']}` (`{metadata['adapter_a']}`) — {metadata['lens_a']}",
-        f"- **Agent B**: `{metadata['name_b']}` (`{metadata['adapter_b']}`) — {metadata['lens_b']}",
+        f"- **Agent A**: `{metadata['name_a']}` (`{metadata['adapter_a']}` | model: `{metadata['model_a'] or 'adapter-default'}` | effort: `{metadata['effort_a'] or 'adapter-default'}`) — {metadata['lens_a']}",
+        f"- **Agent B**: `{metadata['name_b']}` (`{metadata['adapter_b']}` | model: `{metadata['model_b'] or 'adapter-default'}` | effort: `{metadata['effort_b'] or 'adapter-default'}`) — {metadata['lens_b']}",
         "",
         "## Topic",
         str(metadata["topic"]),
@@ -394,6 +404,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--agent-b", required=True, help="Explicit executable path for Agent B adapter")
     parser.add_argument("--name-a", help="Display label for Agent A (default: adapter filename stem)")
     parser.add_argument("--name-b", help="Display label for Agent B (default: adapter filename stem)")
+    parser.add_argument("--model-a", help="Optional model identifier passed to Agent A via AP_DEBATE_MODEL")
+    parser.add_argument("--effort-a", help="Optional effort level passed to Agent A via AP_DEBATE_EFFORT")
+    parser.add_argument("--model-b", help="Optional model identifier passed to Agent B via AP_DEBATE_MODEL")
+    parser.add_argument("--effort-b", help="Optional effort level passed to Agent B via AP_DEBATE_EFFORT")
     parser.add_argument("--lens-a", default=DEFAULT_LENS_A, help="Evaluation lens for Agent A")
     parser.add_argument("--lens-b", default=DEFAULT_LENS_B, help="Evaluation lens for Agent B")
     parser.add_argument(
@@ -512,6 +526,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 slot="a",
                 round_num=1,
                 timeout_sec=args.timeout,
+                model_name=args.model_a,
+                effort_level=args.effort_a,
             )
             fut_b = pool.submit(
                 run_adapter,
@@ -522,6 +538,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                 slot="b",
                 round_num=1,
                 timeout_sec=args.timeout,
+                model_name=args.model_b,
+                effort_level=args.effort_b,
             )
             res_a1 = fut_a.result()
             res_b1 = fut_b.result()
@@ -577,6 +595,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         slot="a",
                         round_num=r,
                         timeout_sec=args.timeout,
+                        model_name=args.model_a,
+                        effort_level=args.effort_a,
                     )
                     turns.append(res_ar)
                     if res_ar["ok"]:
@@ -631,6 +651,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                         slot="b",
                         round_num=r,
                         timeout_sec=args.timeout,
+                        model_name=args.model_b,
+                        effort_level=args.effort_b,
                     )
                     turns.append(res_br)
                     if res_br["ok"]:
@@ -671,6 +693,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             "adapter_b": str(adapter_b),
             "name_a": name_a,
             "name_b": name_b,
+            "model_a": args.model_a,
+            "effort_a": args.effort_a,
+            "model_b": args.model_b,
+            "effort_b": args.effort_b,
             "lens_a": args.lens_a,
             "lens_b": args.lens_b,
             "max_rounds": args.max_rounds,

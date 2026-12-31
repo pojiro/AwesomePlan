@@ -21,7 +21,13 @@ committing to a `design` or `implement` Queue.
   - `debate.md`: multi-round collaborative/adversarial exploration before or
     during design (never attaches blocking `Open review` markers).
 
-## 2. Turn-Based Orchestrator & `mktemp` Workspace
+## 2. Pre-Launch Human Selection & Turn-Based Orchestrator
+
+**Mandatory pre-launch confirmation**: BEFORE running `ap-debate.py`, ask the
+human to specify (unless already explicitly specified in the debate request):
+1. **Adapters & models** for Agent A and Agent B (e.g., `--agent-a`, `--model-a`, `--agent-b`, `--model-b`).
+2. **Reasoning effort level** for each agent (`--effort-a`, `--effort-b`, e.g., `low | medium | high | xhigh | max`, or explicit confirmation to use adapter defaults).
+3. **Context scope & cap** (`--inline` key files / `--ref` paths, and `--max-rounds` if overriding default `5`).
 
 Use `scripts/ap-debate.py` (Python 3 standard library only) so turn control,
 parallel Round 1, timeouts, and safety checks run deterministically without
@@ -32,7 +38,11 @@ python3 .agents/skills/awesome-plan/scripts/ap-debate.py \
   --repo <repo-root> \
   --topic "<debate question>" \
   --agent-a <explicit-path-to-adapter-a> \
+  --model-a "<model-a>" \
+  --effort-a "<effort-a>" \
   --agent-b <explicit-path-to-adapter-b> \
+  --model-b "<model-b>" \
+  --effort-b "<effort-b>" \
   --inline <optional-key-file> \
   --ref <optional-read-only-ref-path> \
   --max-rounds 5 \
@@ -60,7 +70,8 @@ python3 .agents/skills/awesome-plan/scripts/ap-debate.py \
   `<adapter> <prompt-file> <output-file> <repo-root>`
   - Prompt is always passed via file (avoiding shell interpolation and `ARG_MAX`).
   - Optional env vars: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`,
-    `AP_DEBATE_STATE_FILE` (opt-in for adapters that choose session reuse).
+    `AP_DEBATE_MODEL`, `AP_DEBATE_EFFORT`, `AP_DEBATE_STATE_FILE` (opt-in for
+    adapters that support model/effort selection or session reuse).
   - Exit code `0` and non-empty `<output-file>` denote success.
 - **Mandatory read-only adapter discipline**:
   - NEVER enable permission-bypass flags (`--dangerously-skip-permissions`,
@@ -111,8 +122,8 @@ if needed), then save an immutable record to `plan/history/deb####.md` (`max+1`
 4-digit ID) with minimal frontmatter (`id`, `type: debate`,
 `status: converged | stopped`):
 
-- **Metadata**: topic, adapters & lenses, rounds completed, stop reason,
-  `Archive Dir: <$DEBATE_DIR>`.
+- **Metadata**: topic, adapters, exact models & effort levels, lenses, rounds
+  completed, stop reason, `Archive Dir: <$DEBATE_DIR>`.
 - **Agreed Points**: concise bullet list of converged findings/proposals.
 - **Disagreements / Human Decisions Needed**: present both positions faithfully
   without smoothing over conflicts, with concrete options and tradeoffs.
