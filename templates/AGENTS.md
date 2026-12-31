@@ -1,5 +1,6 @@
 # Agent Operating Rules
 
+<!-- awesome-plan:start -->
 This repository is governed by **Awesome Plan (local-only vNext)**.
 
 ## Non-Negotiable Boundaries
@@ -29,4 +30,6 @@ This repository is governed by **Awesome Plan (local-only vNext)**.
    `plan/queue.md`, and the latest single `plan/history/q####.md` (highest
    number) to recover current state, then follow 1–2 hops to active records and
    actual code.
-3. For first-time setup only, follow `references/adoption.md`.
+3. For first-time setup, legacy migration, or vNext upgrades, follow
+   `references/adoption.md`.
+<!-- awesome-plan:end -->

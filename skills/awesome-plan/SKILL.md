@@ -168,7 +168,7 @@ Finish once every item has a terminal outcome (`cleared`/`uncleared`) and recove
   - Explicit local commits clean with zero `git push` and zero secrets leaked.
 - These are rules, not execution proof; inspect actual files and command outputs.
 - **On-demand references**:
-  - `references/adoption.md` — first-time project adoption or legacy migration only.
+  - `references/adoption.md` — first-time project adoption, legacy migration, or vNext upgrades only.
   - `references/review.md` — explicit human independent review requests only.
   - `references/cli-tools.md` — authoring or updating `plan/tools/t###-*.md` nodes only.
   - `references/debate.md` — explicit human multi-agent debate requests only (read-only; print exact `debate.md` path on line 1; run `scripts/ap-debate.py`; save immutable `plan/history/deb####.md`).

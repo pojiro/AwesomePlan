@@ -22,6 +22,10 @@ A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris
 AwesomePlan/  (branch: feat/local-only-vnext)
   LICENSE                                # Upstream MIT License preserved
   README.md                              # Overview, setup, and upstream differences
+  VERSION                                # Current vNext release label (e.g., vNext.0)
+  UPGRADING.md                           # Per-release upgrade notes (Skill / Templates / Plan Migration)
+  scripts/
+    ap-upgrade.py                        # Repo-bundled vNext skill & managed-block upgrader (stdlib-only)
   skills/
     awesome-plan/                        # agentskills.io-compliant skill package
       SKILL.md                           #   Self-contained daily skill (baseline: 173 lines / 2,199 words / 16,292 bytes)
@@ -51,7 +55,7 @@ AwesomePlan/  (branch: feat/local-only-vnext)
 ### Option A: Repository-Bundled Skill
 
 1. Copy `skills/awesome-plan/` into `<target-repo>/.agents/skills/awesome-plan/`.
-2. Copy or merge `templates/AGENTS.md` into `<target-repo>/AGENTS.md`.
+2. Copy or merge `templates/AGENTS.md` into `<target-repo>/AGENTS.md` (keep the `<!-- awesome-plan:start -->` / `<!-- awesome-plan:end -->` markers intact so future upgrades can update the AP block cleanly).
 3. Ask your agent:
    ```text
    Read .agents/skills/awesome-plan/SKILL.md and .agents/skills/awesome-plan/references/adoption.md.
@@ -73,9 +77,19 @@ AwesomePlan/  (branch: feat/local-only-vnext)
 If a repository already uses legacy `agents/awesome-plan.md` in `local-only` mode:
 
 1. **Keep all existing IDs and history untouched** (never renumber past `ws###` or `plan/history/q###.md`; allocate new IDs at existing max + 1).
-2. Update `AGENTS.md` to the thin vNext constitution (including `SKILL.md` re-read triggers) pointing to `awesome-plan/SKILL.md`, and remove/archive legacy `agents/awesome-plan.md`.
+2. Update `AGENTS.md` to the thin vNext constitution (including `SKILL.md` re-read triggers and managed markers) pointing to `awesome-plan/SKILL.md`, and remove/archive legacy `agents/awesome-plan.md`.
 3. Stop updating `plan/.sync/state.json` (delete once unused), slim `plan/config.md` to the 15–20 line card, remove `fg###` IDs from `plan/master.md`, and optionally add `plan/tools/`.
 4. Commit the migration cleanly so `git revert` can roll back in one step if needed.
+
+## Upgrading an Existing `local-only vNext` Project
+
+For repositories already using repo-bundled `.agents/skills/awesome-plan/`, run the **source** AwesomePlan upgrader in read-only `--dry-run` mode first and follow `skills/awesome-plan/references/adoption.md` (**Upgrading an Existing vNext Repository**) from this source repository:
+
+```bash
+python3 /path/to/AwesomePlan/scripts/ap-upgrade.py --target /path/to/project
+```
+
+After human approval of a lightweight 1-item maintenance `implement` Queue (pinning the printed `SOURCE_SHA`), run `--apply --rev <sha>`, re-read the updated `SKILL.md`, and archive the upgrade in `plan/history/q####.md` using the standard 2-commit local workflow. See [UPGRADING.md](UPGRADING.md) for release notes.
 
 ## License
 

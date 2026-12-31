@@ -48,7 +48,7 @@ Completed Queue archives (`plan/history/q####.md`) in dogfooded projects record 
    - **1 Rule Per Bullet (No Compression Cramming)**: never pack multiple unrelated rules into one semicolon-crammed line just to reduce line count; clarity and compliance take priority over artificial line budgets.
    - Run the proposal through [`anti-kpi-hacking-checklist.md`](anti-kpi-hacking-checklist.md).
 4. **Human approval & release tag**:
-   - After human review and approval, commit to `AwesomePlan` and tag the revision (e.g., `vNext.1`), recording the models and date used during that observation window.
+   - After human review and approval, bump `VERSION` and add a matching `## <VERSION>` entry at the top of `UPGRADING.md`, commit to `AwesomePlan`, and tag the revision (e.g., `vNext.1`), recording the models and date used during that observation window. Deploy the new revision to dogfooding repositories via `scripts/ap-upgrade.py`.
 5. **Re-observe & fast rollback**:
    - Verify in subsequent real work whether the targeted friction decreased without introducing counter-metric regressions.
    - If quality or ergonomics regress, immediately roll back to the previous Git tag and record the rejection reason.
