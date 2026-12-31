@@ -6,7 +6,7 @@ description: Local-only project governance skill for long-running agentic work u
 # Awesome Plan (local-only vNext)
 
 This standalone `SKILL.md` governs daily local-only operation.
-Keep daily rules in this single file and read on-demand references only when their explicit trigger applies (`references/adoption.md`, `references/review.md`, `references/cli-tools.md`).
+Keep daily rules in this single file and read on-demand references only when their explicit trigger applies (`references/adoption.md`, `references/review.md`, `references/cli-tools.md`, `references/debate.md`).
 
 ## 1. Authority & Boundaries
 
@@ -17,7 +17,7 @@ Honor established user decisions and delegated technical authority; inspect the 
 > Plan broadly. Execute narrowly within a finite, agreed scope.
 
 - **Approved Queue is the sole execution boundary**: never modify deliverables outside `plan/` (production code, configs, research reports), add or change commands in `plan/tools/`, or alter external/device state without an explicitly user-approved active Queue in `plan/queue.md`.
-- **No-Queue exceptions**: light planning edits inside `plan/`, read-only independent reviews, and safe-side `tool` status updates (`status: stale`) require no implementation Queue.
+- **No-Queue exceptions**: light planning edits inside `plan/`, read-only independent reviews or debates, and safe-side `tool` status updates (`status: stale`) require no implementation Queue.
 - **Non-authorizing artifacts**: plans, priorities, Guardrail, `tool` recipes, Outlook, and Future Work never authorize execution.
 - **Single executor**: maintain at most one active Queue and one executor per logical project at a time.
 - **Immediate stop**: honor any human stop or replacement instruction immediately.
@@ -34,7 +34,7 @@ Separate records strictly into two classes to prevent stale nodes in context:
    - Git keeps line history.
    - In `design.md`, append compact trailing **Decision / Rejection Notes** linking `q####` so superseded designs do not regress.
    - Do not force a rigid multi-section review template onto `design.md`.
-2. **Immutable Logs (never rewrite after finalization)**: completed Queues (`plan/history/q####.md`) and Review records (`plan/history/rev####.md`).
+2. **Immutable Logs (never rewrite after finalization)**: completed Queues (`plan/history/q####.md`), Review records (`plan/history/rev####.md`), and Debate records (`plan/history/deb####.md`).
    - Corrections or later clearances always add new dated records.
 
 **Minimal YAML frontmatter & body dependency line**:
@@ -42,7 +42,7 @@ Separate records strictly into two classes to prevent stale nodes in context:
 ```markdown
 ---
 id: ws001p002
-type: phase # config | guardrail | master | ws | phase | design | queue | review | tool | bug
+type: phase # config | guardrail | master | ws | phase | design | queue | review | debate | tool | bug
 status: planned
 ---
 
@@ -54,7 +54,7 @@ Depends on: [ws001p001](phase001-setup.md), [t001](../tools/t001-dnsmasq-tftp.md
 - **Single source of truth for Phase status**: the `phase` file itself is authoritative; the Phase table in `ws.md` is a projection. On mismatch, trust the `phase` file and verified code evidence.
 - **Other links**: write `origin`, `related`, or `supersedes` context as normal Markdown links in the body.
 - **IDs and zero-state allocation (no `state.json`)**:
-  - Logs use 4 digits (`q0001`, `rev0001`); structure and asset nodes use 3 digits (`MG001`, `ws001`, `ws001p001`, `t001`, `bug001`; no `fg###`).
+  - Logs use 4 digits (`q0001`, `rev0001`, `deb0001`); structure and asset nodes use 3 digits (`MG001`, `ws001`, `ws001p001`, `t001`, `bug001`; no `fg###`).
   - Allocate IDs by `max + 1` from target directory filename prefixes using natural sort (`ls -v` / `sort -V`).
   - Never renumber existing IDs; overflow extends naturally (`q10000`).
 - **No ever-growing global indexes**: do not keep full-history `Past Log` or `Bug Board` tables; query `plan/history/` or `plan/bugs/` with `ls -v` / `rg` only when needed.
@@ -65,7 +65,7 @@ plan/
   tools/t###-<slug>.md           # Living CLI/device tool nodes
   ws###-<slug>/ws.md, design.md, phase###-<slug>.md
   bugs/bug###.md                 # Created only when needed
-  history/q####.md, rev####.md   # Immutable logs
+  history/q####.md, rev####.md, deb####.md  # Immutable logs
 ```
 
 ## 3. Hierarchy, States, Acceptance & `Open review` Blocking
@@ -171,3 +171,4 @@ Finish once every item has a terminal outcome (`cleared`/`uncleared`) and recove
   - `references/adoption.md` — first-time project adoption or legacy migration only.
   - `references/review.md` — explicit human independent review requests only.
   - `references/cli-tools.md` — authoring or updating `plan/tools/t###-*.md` nodes only.
+  - `references/debate.md` — explicit human multi-agent debate requests only (read-only; print exact `debate.md` path on line 1; run `scripts/ap-debate.py`; save immutable `plan/history/deb####.md`).

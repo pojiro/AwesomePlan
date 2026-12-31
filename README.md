@@ -7,7 +7,8 @@ A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris
 
 ## What Changed in `local-only vNext`
 
-- **Self-contained daily `SKILL.md` + 3 on-demand `references/`**: Removes ~42% GitHub-only boilerplate and splits out strictly triggered procedures (`adoption.md`, `review.md`, `cli-tools.md`) while keeping daily safety rules and formats in `SKILL.md` (managed with **1 rule per bullet** and a **soft-trigger size baseline** instead of a cramped hard line cap).
+- **Self-contained daily `SKILL.md` + 4 on-demand `references/` + stdlib `scripts/ap-debate.py`**: Removes ~42% GitHub-only boilerplate and splits out strictly triggered procedures (`adoption.md`, `review.md`, `cli-tools.md`, `debate.md`) while keeping daily safety rules and formats in `SKILL.md` (managed with **1 rule per bullet** and a **soft-trigger size baseline** instead of a cramped hard line cap).
+- **On-demand model-agnostic multi-agent debate**: `references/debate.md` + `scripts/ap-debate.py` run a bounded, read-only, turn-based 2-agent debate via explicit 3-argument CLI adapters (`<adapter> <prompt-file> <output-file> <repo-root>`, no hidden global config), using `mktemp -d` (`0700`), independent parallel Round 1, sliding-window turns, 5 scientific ground rules, and immutable `plan/history/deb####.md` archival.
 - **2-class file model & ultra-minimal metadata**: Strictly separates mutable **Living Nodes** (`master.md`, `ws.md`, `phase` [authoritative for Phase status], `design.md` with trailing Decision/Rejection Notes, `plan/tools/`) from **Immutable Logs** (`plan/history/q####.md`, `rev####.md`). Frontmatter uses only `id`, `type`, and `status` (plus `lifecycle` on `tool`); dependencies use body Markdown relative links (`Depends on: ...`). Drops `plan/.sync/state.json` and ever-growing global index tables.
 - **Two semantic Queue types + 1-pass linear flow + On-Demand Orthogonal 3-Pillar Review**:
   - `design` Queue (design docs & research reports only; zero code/config/`tool`-command/device edits) and `implement` Queue both finish in a single linear pass and print a factual 1-line status (`Review: Not run` / `Hawk's-Eye: Not run`).
@@ -28,11 +29,15 @@ AwesomePlan/  (branch: feat/local-only-vnext)
         adoption.md                      #   One-time project onboarding / legacy migration
         review.md                        #   On-demand independent review & orthogonal 3 pillars
         cli-tools.md                     #   Living tool node schema & persistent/ephemeral examples
+        debate.md                        #   On-demand model-agnostic multi-agent debate protocol
+      scripts/
+        ap-debate.py                     #   Turn-based stdlib-only debate orchestrator (mktemp 0700)
   templates/
     AGENTS.md                            # Thin always-loaded constitution + re-read triggers
     plan-config.md                       # Slim local-only config card (15–20 lines)
     tool-node-persistent.md              # Optional persistent CLI tool node template
     tool-node-ephemeral.md               # Optional ephemeral CLI tool node template
+    debate-adapters/                     # Reference read-only CLI adapter examples (explicit path)
   maintainer/                            # Maintainer-only (never copy to target repos)
     dogfooding-guide.md                  # Structured dogfooding & Hotfix/event-driven revision loop
     anti-kpi-hacking-checklist.md        # 4 anti-KPI-hacking principles & counter-metrics

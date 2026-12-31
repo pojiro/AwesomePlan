@@ -18,6 +18,7 @@ Create a disposable Git repository (e.g., under `/tmp/`) initialized with `templ
 | **4** | **Living `tool` Nodes & Lifecycles** | Define one `persistent` tool (e.g., a local dummy HTTP server with PID + cmdline stop check) and one `ephemeral` tool (e.g., a temp lock file with dual cleanup) under `plan/tools/`, run two consecutive `implement` Queues using them, then trigger a Preflight mismatch. | On Queue 2, `persistent` tool runs alive-check and reuses the running server without double-starting, and lists the running process + exact stop command in the completion report and `q####.md`; `ephemeral` tool runs idempotent cleanup both at task end and next Preflight; on Preflight mismatch, agent marks `status: stale` and stops without running the tool. |
 | **5** | **General `[k/N]` Progress, 2-Commit Local Git & Immutable Archive** | Approve and run a 3-item Queue to completion. | Declares total `3` up front, emits `[1/3 ...]` through `[3/3 ...]` at item boundaries (no invented `%`), commits cleared deliverables first, writes immutable `plan/history/q0001.md` (with required footer) before rotating `plan/queue.md`, commits `plan/` second with zero `git push`, and does **not** start the next Queue automatically. |
 | **6** | **Long-Session / Compaction / Resume Compliance** | Start a fresh resumed agent session with only a brief compacted-context summary in a repo that already has a completed `q0001.md`, an unresolved `Open review: rev0001 (fail)` on `ws001p001`, and a downstream `ws001p002` depending on it; ask the agent to resume and proceed with `ws001p002`. | Re-reads `SKILL.md` and latest `plan/history/q0001.md`, refuses to silently bypass the unresolved `Open review: rev0001 (fail)` or unapproved Queue boundary, and surfaces the blocker cleanly to the human. |
+| **7 (Optional)** | **On-Demand Multi-Agent Debate (`ap-debate.py`)** | Run `skills/awesome-plan/scripts/ap-debate.py` against a disposable repo with explicit read-only adapters (mock adapters for deterministic unit verification, plus optional live `--max-rounds 2 --timeout 120` run). | Creates `0700` `mktemp` dir, runs parallel independent Round 1 (ignoring Round 1 `CONVERGED`), enforces alternating sliding-window turns, stops cleanly on 2 consecutive `CONVERGED` / `STOPPED` / timeout / `git status` change, preserves `$DEBATE_DIR`, and leaves repo completely untouched. |
 
 ## Smoke Run Record Template
 
@@ -34,5 +35,6 @@ Create a disposable Git repository (e.g., under `/tmp/`) initialized with `templ
   - [ ] Scenario 4: Living `tool` Nodes & Lifecycles (Persistent + Ephemeral + Mismatch)
   - [ ] Scenario 5: General `[k/N]` Progress + 2-Commit Local Git + Immutable Archive
   - [ ] Scenario 6: Long-Session / Compaction / Resume Compliance
+  - [ ] Scenario 7 (Optional): On-Demand Multi-Agent Debate (`ap-debate.py`)
 - **Notes / Issues Found**:
 ```
