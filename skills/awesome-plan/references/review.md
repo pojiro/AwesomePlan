@@ -7,7 +7,7 @@ review (`Design Review`, `Impl Review`, or `Hawk's-Eye Review`).
 
 - **Path echo on line 1 (mandatory)**: print the exact path of this `review.md`
   file on **line 1** of the review output (e.g.,
-  `Review spec: .agents/skills/awesome-plan/references/review.md`).
+  `Review spec: agents/awesome-plan/references/review.md`).
 - **Authorized scope**: an explicit human review request authorizes launching
   fresh read-only sub-agents and running non-mutating inspection/verification
   commands (e.g., `git diff`, `git status`, read-only test/check commands).

@@ -64,9 +64,7 @@ repository runs inside an explicitly approved maintenance `implement` Queue
      `<!-- awesome-plan:start -->` / `<!-- awesome-plan:end -->` managed-block
      markers intact so future `ap-upgrade.py` runs can update the AP block
      cleanly.
-   - Point `AGENTS.md` to `.agents/skills/awesome-plan/SKILL.md` (repo-bundled)
-     or the user's installed global skill (e.g.,
-     `~/.agents/skills/awesome-plan/SKILL.md`), require reading
+   - Point `AGENTS.md` to `agents/awesome-plan/SKILL.md`, require reading
      `plan/config.md`, `plan/guardrail.md`, `plan/master.md`, `plan/queue.md`,
      and the latest single `plan/history/q####.md` at session start, and
      include the `SKILL.md` re-read triggers.
@@ -96,11 +94,11 @@ When upgrading an existing `local-only` Awesome Plan repository to vNext:
 ## Upgrading an Existing vNext Repository
 
 Use this section ONLY for repositories **already on repo-bundled `local-only
-vNext`** (`.agents/skills/awesome-plan/` + `plan/config.md`). On a repository's
+vNext`** (`agents/awesome-plan/` + `plan/config.md`). On a repository's
 very first upgrade (before its installed `adoption.md` had this section),
 follow the **source** AwesomePlan copy of `adoption.md`.
 
-Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
+Treat `agents/awesome-plan/` as vendor-owned (put project overrides in
 `AGENTS.md` outside the managed markers or in `plan/guardrail.md`).
 
 1. **Preview read-only (`--dry-run` default)**:
@@ -113,7 +111,7 @@ Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
    - Inspect the sliced `UPGRADING.md` release notes (including any `Templates`
      / `debate-adapters/` notices or Layer 3 `Plan Migration` items) and every
      file diff.
-   - **First-upgrade caution**: when `.agents/skills/awesome-plan/UPSTREAM` does
+   - **First-upgrade caution**: when `agents/awesome-plan/UPSTREAM` does
      not yet exist, committed local-edit detection is unavailable; inspect the
      `--dry-run` diffs carefully and surface any removed local-looking content
      to the human before requesting approval.
@@ -122,7 +120,7 @@ Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
      `phase###` is required; `Depends on: None`; `ws.md` / `plan/master.md`
      reconciliation is `N/A (repo-wide maintenance)`).
    - Include the exact `SOURCE_SHA` printed by `--dry-run` and the affected
-     paths (`.agents/skills/awesome-plan/`, `AGENTS.md` or `--entry-file`, and
+     paths (`agents/awesome-plan/`, `AGENTS.md` or `--entry-file`, and
      any Layer 3 `plan/` items) in the Queue's **Scope Snapshot**, then wait
      for explicit human approval.
 3. **Apply deterministically with `--rev` pin**:
@@ -134,9 +132,9 @@ Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
      (plus `--entry-file <relpath>` if used; pass
      `--allow-unverified-baseline` ONLY after confirming an unresolvable or
      non-ancestor existing `UPSTREAM` stamp is not an accidental downgrade).
-   - `ap-upgrade.py` mirrors `.agents/skills/awesome-plan/`, updates the
+   - `ap-upgrade.py` mirrors `agents/awesome-plan/`, updates the
      managed block in `AGENTS.md` (if markers exist), writes
-     `.agents/skills/awesome-plan/UPSTREAM` last, and **never runs `git commit`**.
+     `agents/awesome-plan/UPSTREAM` last, and **never runs `git commit`**.
    - **First upgrade / `MANUAL MERGE NEEDED`**: if `AGENTS.md` lacks managed
      markers, **replace** the old Awesome Plan constitution with the marked
      block from `templates/AGENTS.md` (do **not** append duplicate rules),
@@ -145,12 +143,12 @@ Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
      (never rewrite `plan/history/`).
 4. **Re-read the newly updated `SKILL.md`**:
    - Because the upgrade replaces the active rulebook mid-Queue, re-read
-     `.agents/skills/awesome-plan/SKILL.md` immediately after `--apply`. If the
+     `agents/awesome-plan/SKILL.md` immediately after `--apply`. If the
      new rules materially change the approved scope or completion duties, stop
      and request human re-approval before finalizing.
 5. **Close with standard 2-commit local Git (`SKILL.md` §8)**:
    - **Commit 1 (deliverables outside `plan/`)**: explicitly `git add`
-     `.agents/skills/awesome-plan/` (including `UPSTREAM`) and `AGENTS.md` (or
+     `agents/awesome-plan/` (including `UPSTREAM`) and `AGENTS.md` (or
      `--entry-file`), then commit locally.
    - **Commit 2 (`plan/` archive)**: write immutable `plan/history/q####.md`
      recording `old_version (old_sha) -> new_version (new_sha)` and Commit 1
@@ -163,7 +161,7 @@ Treat `.agents/skills/awesome-plan/` as vendor-owned (put project overrides in
      path printed under `ADDED_PATHS:` in the **Resume Condition** (avoid broad
      `git clean`).
    - **Rolling back a completed upgrade**: `git revert <Commit 1>` atomically
-     reverts `.agents/skills/awesome-plan/`, `AGENTS.md`, and `UPSTREAM`
+     reverts `agents/awesome-plan/`, `AGENTS.md`, and `UPSTREAM`
      together while preserving immutable `plan/history/q####.md`. If Commit 2
      also included a Layer 3 `plan/` migration, revert that migration forward
      in a separate `plan/` commit without rewriting `q####.md`.

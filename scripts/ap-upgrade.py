@@ -3,7 +3,7 @@
 
 Zero third-party dependencies (Python 3 standard library only).
 Lives in the AwesomePlan source repository and upgrades target repos that already
-use repo-bundled `.agents/skills/awesome-plan/`.
+use repo-bundled `agents/awesome-plan/`.
 
 Defaults to read-only `--dry-run`. Never runs `git commit` or `git push`.
 """
@@ -24,6 +24,8 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 MARKER_START = "<!-- awesome-plan:start -->"
 MARKER_END = "<!-- awesome-plan:end -->"
+TARGET_SKILL_PARTS = ("agents", "awesome-plan")
+TARGET_SKILL_REL = "agents/awesome-plan"
 SHIPPED_SOURCE_PATHS = (
     "VERSION",
     "UPGRADING.md",
@@ -407,17 +409,17 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # Pre-check: target must already be a repo-bundled vNext repo
     target_config = target_root / "plan" / "config.md"
-    target_skill_dir = target_root / ".agents" / "skills" / "awesome-plan"
+    target_skill_dir = target_root.joinpath(*TARGET_SKILL_PARTS)
     target_skill_md = target_skill_dir / "SKILL.md"
 
-    sym_anc = check_no_symlink_components(target_root, (".agents", "skills", "awesome-plan"))
+    sym_anc = check_no_symlink_components(target_root, TARGET_SKILL_PARTS)
     if sym_anc is not None:
         raise SystemExit(f"ERROR: Symlink rejected on skill path: {sym_anc}")
 
     if not target_config.is_file() or not target_skill_md.is_file():
         raise SystemExit(
-            "ERROR: Target does not look like an adopted repo-bundled Awesome Plan vNext repo "
-            "(missing plan/config.md or .agents/skills/awesome-plan/SKILL.md). "
+            "ERROR: Target does not look like an adopted repo-bundled Awesome Plan repo "
+            f"(missing plan/config.md or {TARGET_SKILL_REL}/SKILL.md). "
             "Use references/adoption.md for first-time adoption or legacy migration."
         )
 
@@ -441,7 +443,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     # Parse target UPSTREAM stamp & verify baseline
     stamp_path = target_skill_dir / "UPSTREAM"
-    stamp_rel = ".agents/skills/awesome-plan/UPSTREAM"
+    stamp_rel = f"{TARGET_SKILL_REL}/UPSTREAM"
     stamp_state, old_version, old_sha, stamp_err = parse_upstream_stamp(stamp_path)
 
     baseline_state = "absent"
@@ -466,7 +468,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     for rel in sorted(source_set | target_set):
         src_p = source_skill_dir / rel
         dst_p = target_skill_dir / rel
-        target_repo_rel = f".agents/skills/awesome-plan/{rel}"
+        target_repo_rel = f"{TARGET_SKILL_REL}/{rel}"
 
         if rel in source_set and rel not in target_set:
             add_rels.append(rel)
@@ -558,9 +560,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     new_write_paths: List[str] = []
 
     for rel in add_rels:
-        new_write_paths.append(f".agents/skills/awesome-plan/{rel}")
+        new_write_paths.append(f"{TARGET_SKILL_REL}/{rel}")
     for rel in modify_rels + delete_rels:
-        existing_write_paths.append(f".agents/skills/awesome-plan/{rel}")
+        existing_write_paths.append(f"{TARGET_SKILL_REL}/{rel}")
     if entry_status == "UPDATE":
         existing_write_paths.append(entry_rel)
     if stamp_needs_write:
@@ -600,7 +602,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
     if local_modified_rels:
         blockers.append(
-            "LOCAL-MODIFIED file(s) detected inside .agents/skills/awesome-plan/ "
+            f"LOCAL-MODIFIED file(s) detected inside {TARGET_SKILL_REL}/ "
             "(restore upstream version or reconcile manually before applying): "
             + ", ".join(local_modified_rels)
         )
@@ -621,7 +623,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if baseline_state == "absent":
         print(
-            "NOTE: No .agents/skills/awesome-plan/UPSTREAM stamp found (first upgrade). "
+            f"NOTE: No {TARGET_SKILL_REL}/UPSTREAM stamp found (first upgrade). "
             "Committed local-edit detection is unavailable; inspect the file diffs below before approving."
         )
         print("")
@@ -640,19 +642,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("")
 
     # Layer 1 summary
-    print("--- Layer 1: .agents/skills/awesome-plan/ ---")
+    print(f"--- Layer 1: {TARGET_SKILL_REL}/ ---")
     print(
         f"ADD: {len(add_rels)} | MODIFY: {len(modify_rels)} | "
         f"DELETE: {len(delete_rels)} | UNCHANGED: {len(unchanged_rels)}"
     )
     for rel in add_rels:
-        print(f"  ADD    .agents/skills/awesome-plan/{rel}")
+        print(f"  ADD    {TARGET_SKILL_REL}/{rel}")
     for rel in modify_rels:
         tag = " [LOCAL-MODIFIED]" if rel in local_modified_rels else ""
-        print(f"  MODIFY .agents/skills/awesome-plan/{rel}{tag}")
+        print(f"  MODIFY {TARGET_SKILL_REL}/{rel}{tag}")
     for rel in delete_rels:
         tag = " [LOCAL-MODIFIED]" if rel in local_modified_rels else ""
-        print(f"  DELETE .agents/skills/awesome-plan/{rel}{tag}")
+        print(f"  DELETE {TARGET_SKILL_REL}/{rel}{tag}")
     if stamp_needs_write:
         action = "UPDATE" if stamp_path.exists() else "ADD   "
         print(f"  {action} {stamp_rel} -> {new_version} ({new_sha[:7]})")
@@ -709,7 +711,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     print("=== APPLY COMPLETE (no git commit executed) ===")
     if add_rels or (stamp_needs_write and stamp_state == "absent"):
-        added_list = [f".agents/skills/awesome-plan/{r}" for r in add_rels]
+        added_list = [f"{TARGET_SKILL_REL}/{r}" for r in add_rels]
         if stamp_needs_write and stamp_state == "absent":
             added_list.append(stamp_rel)
         print("ADDED_PATHS:")
@@ -722,7 +724,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"ACTION REQUIRED: Manually update {entry_rel} (replace old Awesome Plan constitution "
             "with the marked block; do not append) before committing."
         )
-    print("NEXT: Re-read the updated .agents/skills/awesome-plan/SKILL.md before closing the Queue.")
+    print(f"NEXT: Re-read the updated {TARGET_SKILL_REL}/SKILL.md before closing the Queue.")
     return 0
 
 

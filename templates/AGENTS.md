@@ -22,10 +22,9 @@ This repository is governed by **Awesome Plan (local-only vNext)**.
    immediately.
 
 ## Session Start & Re-Read Triggers
-1. Read `SKILL.md` at `.agents/skills/awesome-plan/SKILL.md` (or your installed
-   local `awesome-plan` skill) at session start, and **re-read it after context
-   compaction, on session resume, before Queue approval, and at Queue
-   completion**.
+1. Read `SKILL.md` at `agents/awesome-plan/SKILL.md` at session start, and
+   **re-read it after context compaction, on session resume, before Queue
+   approval, and at Queue completion**.
 2. Read `plan/config.md`, `plan/guardrail.md`, `plan/master.md`,
    `plan/queue.md`, and the latest single `plan/history/q####.md` (highest
    number) to recover current state, then follow 1–2 hops to active records and

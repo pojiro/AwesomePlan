@@ -53,7 +53,25 @@ Completed Queue archives (`plan/history/q####.md`) in dogfooded projects record 
    - Verify in subsequent real work whether the targeted friction decreased without introducing counter-metric regressions.
    - If quality or ergonomics regress, immediately roll back to the previous Git tag and record the rejection reason.
 
-## 4. Honest Limitations
+## 4. Branching, Tagging & Release Operations (`my-main` vs `main`)
+
+- **Two long-lived branches**:
+  - `main`: clean mirror of `upstream/main` only (zero personal commits). Sync upstream via `git fetch upstream && git checkout main && git merge --ff-only upstream/main`.
+  - `my-main`: personal release trunk for `local-only vNext` (set as the default branch on `origin`).
+- **Non-rewriting history on `my-main` (mandatory for `ap-upgrade.py`)**:
+  - Never `rebase`, `amend`, or force-push commits on `my-main` once they have been tagged or applied to any target repository; `scripts/ap-upgrade.py` verifies `git merge-base --is-ancestor <old_sha> <new_sha>` against target `agents/awesome-plan/UPSTREAM` stamps.
+- **Day-to-day change flow**:
+  1. Branch a short-lived `feat/...` or `fix/...` branch from `my-main`.
+  2. Verify changes (unit tests, sanity checks, or multi-agent debate) and merge back into `my-main`.
+  3. For releases, bump `VERSION` and add a matching `## <VERSION>` entry at the top of `UPGRADING.md`, commit on `my-main`, and create an annotated tag (`git tag -a vNext.X -m "..."`).
+  4. Roll out to adopted repositories using `python3 /path/to/AwesomePlan/scripts/ap-upgrade.py --target <repo>` inside an approved maintenance `implement` Queue (see `skills/awesome-plan/references/adoption.md`).
+- **Selective upstream intake**: because `my-main` intentionally diverges from upstream's GitHub-sync workflow, bring useful upstream fixes over selectively via `git cherry-pick` or manual porting rather than merging `main` into `my-main`.
+- **Publishing to `origin` (explicit human action only)**:
+  ```bash
+  git push -u origin my-main --follow-tags
+  ```
+
+## 5. Honest Limitations
 
 - **N=1 scope**: Structured dogfooding validates practical fit and reduced friction for the maintainer's real workflows; it does not claim statistical proof across arbitrary teams or domains.
 - **Model drift confounding**: Underlying LLM updates during a multi-week cycle can shift compliance independently of skill edits. Always record active model names and dates alongside each revision tag.

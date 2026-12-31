@@ -8,7 +8,7 @@ committing to a `design` or `implement` Queue.
 
 - **Path echo on line 1 (mandatory)**: print the exact path of this `debate.md`
   file on **line 1** of the debate report (e.g.,
-  `Debate spec: .agents/skills/awesome-plan/references/debate.md`).
+  `Debate spec: agents/awesome-plan/references/debate.md`).
 - **Authorized scope**: an explicit human debate request authorizes running the
   turn-based orchestrator (`scripts/ap-debate.py`) against read-only target
   files and saving the final immutable record to `plan/history/deb####.md`.
@@ -38,7 +38,7 @@ parallel Round 1, timeouts, live progress logging, and safety checks run
 deterministically without bloating the parent agent's context:
 
 ```bash
-python3 .agents/skills/awesome-plan/scripts/ap-debate.py \
+python3 agents/awesome-plan/scripts/ap-debate.py \
   --repo <repo-root> \
   --topic "<debate question>" \
   --agent-a <explicit-path-to-adapter-a> \

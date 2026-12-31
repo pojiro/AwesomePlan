@@ -20,7 +20,7 @@ python3 /path/to/AwesomePlan/scripts/ap-upgrade.py --target /path/to/project
 
 - **Skill**: Initial `local-only vNext` skill package (`SKILL.md`,
   `references/{adoption,review,cli-tools,debate}.md`, `scripts/ap-debate.py`).
-  Adds `.agents/skills/awesome-plan/UPSTREAM` stamp tracking via
+  Adds `agents/awesome-plan/UPSTREAM` stamp tracking via
   `scripts/ap-upgrade.py`.
 - **Templates**:
   - `templates/AGENTS.md` now wraps the Awesome Plan constitution in
