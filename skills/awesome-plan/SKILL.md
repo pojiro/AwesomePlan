@@ -17,7 +17,7 @@ Honor established user decisions and delegated technical authority; inspect the 
 > Plan broadly. Execute narrowly within a finite, agreed scope.
 
 - **Approved Queue is the sole execution boundary**: never modify deliverables outside `plan/` (production code, configs, research reports), add or change commands in `plan/tools/`, or alter external/device state without an explicitly user-approved active Queue in `plan/queue.md`.
-- **No-Queue exceptions**: light planning edits inside `plan/`, read-only independent reviews or debates, and safe-side `tool` status updates (`status: stale`) require no implementation Queue.
+- **No-Queue exceptions**: light planning edits inside `plan/` (including transcribing already-agreed human decisions into `design.md` Decision Notes and typo fixes), read-only independent reviews or debates, and safe-side `tool` status updates (`status: stale`) require no implementation Queue; authoring new design content or spec changes in `design.md` requires an approved `design` Queue.
 - **Non-authorizing artifacts**: plans, priorities, Guardrail, `tool` recipes, Outlook, and Future Work never authorize execution.
 - **Single executor**: maintain at most one active Queue and one executor per logical project at a time.
 - **Immediate stop**: honor any human stop or replacement instruction immediately.
@@ -82,8 +82,8 @@ Update both focus and WS priority in `plan/master.md` when directed by the user;
 
 - **Independent acceptance**: all Phases `cleared` ≠ WS `completed`; all WSs `completed` ≠ Milestone achieved. Verify each level's own acceptance criteria.
 - **Integration & Conformance Phase**: multi-phase deliverable WSs (code or report suites) include a near-final self-verification Phase checking cross-file consistency, design drift, applicable standards, and WS acceptance (skippable for trivial single-phase WSs or explicit user opt-out). This is distinct from independent `Hawk's-Eye Review`.
-- **`Open review` blocking**: an unresolved `Open review: rev#### (fail)` marker on any `phase`, `design.md`, or `ws.md` treats that node as an unsatisfied `Depends on` prerequisite AND blocks parent WS promotion to `completed`.
-- **Clearing `Open review`**: remove an `Open review` marker ONLY upon explicit human acceptance (with recorded reason) or a subsequent `pass` review.
+- **`Open review` blocking**: an unresolved `Open review: rev#### (fail)` marker on any `phase`, `design.md`, or `ws.md` treats that node as an unsatisfied `Depends on` prerequisite AND blocks parent WS promotion to `completed` (an approved remediation Queue may still edit the marked node itself).
+- **Clearing `Open review`**: remove an `Open review` marker ONLY upon explicit human acceptance (with recorded reason) or a subsequent independent (non-degraded) `pass` / `pass-with-notes` review confirming resolution of the blocking defects.
 - **Cancellation & reopening**: canceled work keeps its ID, last status, evidence, and history (`disposition: canceled` + reason), supplies no completion evidence, and triggers dependency/WS reassessment. Reopen the same Phase/WS with reason and evidence when acceptance is invalidated (`cleared` → `uncleared`, `completed` → `incomplete`) or canceled work is restored; reopening grants no execution authority.
 - **Local redesign propagation**: when a design or scope change alters cross-Phase interfaces, dependencies, or WS acceptance, update `design.md` Decision Notes, every affected `phase`, and `ws.md` in the same reconciliation.
 
@@ -103,7 +103,7 @@ Maintain at most one active Queue per repository with explicit `kind: design | i
 - Scope Snapshot: <exact phases/files & design.md commit SHA or ref>
 ```
 
-- **Pre-item checks**: before each item, verify active Queue, matching approval, no cancellation, unchanged material scope/design, verified `Depends on` real outputs in code/environment, absence of blocking `Open review` markers, and no duplicate attempt. Material scope or design changes require reconciliation and re-approval.
+- **Pre-item checks**: before each item, verify active Queue, matching approval, no cancellation, unchanged material scope/design, verified `Depends on` real outputs in code/environment, absence of blocking `Open review` markers on prerequisites (remediation of a marked node itself is allowed), and no duplicate attempt. Material scope or design changes require reconciliation and re-approval.
 - **Post-crash inspection**: after any crash or interruption, inspect actual code and environment state before repeating migrations, CLI commands, or side effects.
 - **1-pass linear execution**: Approval → Execute & Verify (local fixes to failing builds/tests allowed inside scope/bounds) → Record → Stop. Do NOT automatically run Review or prompt for `review: on | off` on every Queue.
 - **Stopping bound (no fixed retry count)**: continue while new evidence or a new hypothesis advances work inside the timebox. Never force success via endless retries without new evidence. On exhausted bounds, missing prerequisites, or unexpected human decisions, mark the item `uncleared` with evidence, blockers, and a concrete **Resume Condition**, then continue independent authorized items unless told to stop.
@@ -113,7 +113,7 @@ Maintain at most one active Queue per repository with explicit `kind: design | i
 
 - **Explicit human request only**: run independent review (`Design Review`, `Impl Review`, or `Hawk's-Eye Review`) ONLY when explicitly requested by the human. It is read-only on code and external state, requires no implementation Queue, authorizes sub-agent launch and non-mutating verification commands, and has NO post-review auto-fix loop.
 - **Mandatory reference read & path echo**: on any review request, MUST read `references/review.md` first and print the exact path of the `review.md` file read on line 1 of the review output.
-- **Input isolation & immutable save**: pass only primary files and the target diff range to reviewers (never parent-agent interpretations, summaries, or defenses) and always save the verdict immutably to `plan/history/rev####.md`.
+- **Input isolation & immutable save**: pass only primary files and the target diff range to reviewers (never parent-agent interpretations, summaries, or defenses), save the verdict immutably to `plan/history/rev####.md`, and optionally record it with an explicit `plan/`-only local commit (never `git push`).
 - **Blocking marker on `fail`**: if a review verdict is `fail`, attach `Open review: rev#### (fail)` to the target `phase`, `design.md`, or `ws.md` without rewriting past execution logs.
 - **Factual 1-line status (no extra questions or gates)**: on Queue completion reports, show `Review: Not run` if unreviewed; on Integration & Conformance Phase or WS completion reports, show `Hawk's-Eye: Not run` if unreviewed.
 

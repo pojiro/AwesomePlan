@@ -2,7 +2,10 @@
 # Reference read-only adapter for Antigravity CLI (`agy --print=...`).
 # Contract: <adapter> <prompt-file> <output-file> <repo-root>
 # Model/Effort env: AP_DEBATE_MODEL (or AP_AGY_MODEL), AP_DEBATE_EFFORT (or AP_AGY_EFFORT).
-# Security: session-only --settings denies shell/write tools + --mode plan + --sandbox (never bypasses permissions).
+# Security:
+#   - Uses short pointer prompt so full prompt text is never exposed in argv/ps or hit by MAX_ARG_STRLEN.
+#   - Session-only --settings denies command, write_file, and edit_file + --mode plan + --sandbox.
+#   - Never uses --dangerously-skip-permissions.
 set -euo pipefail
 
 PROMPT_FILE="$1"
@@ -20,7 +23,6 @@ fi
 if [[ -n "$EFFORT" ]]; then
   EXTRA_ARGS+=(--effort "$EFFORT")
 fi
-PROMPT_CONTENT="$(cat "$PROMPT_FILE")"
 
 cd "$REPO_ROOT"
 agy \
@@ -30,4 +32,4 @@ agy \
   --settings '{"permissions":{"deny":["command","write_file","edit_file"]}}' \
   --print-timeout "$TIMEOUT_ARG" \
   --output-format text \
-  --print="$PROMPT_CONTENT" > "$OUTPUT_FILE"
+  --print="Read ${PROMPT_FILE} using read_file and follow its instructions strictly. Do not run shell commands or modify any files." > "$OUTPUT_FILE"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reference zero-tool text-only adapter for Claude Code (`claude -p --tools ""`).
+# Reference zero-tool text-only adapter for Claude Code (`claude -p --restricted --strict-mcp-config --tools ""`).
 # Contract: <adapter> <prompt-file> <output-file> <repo-root>
 # Model/Effort env: AP_DEBATE_MODEL (or AP_CLAUDE_MODEL), AP_DEBATE_EFFORT (or AP_CLAUDE_EFFORT).
 # Best paired with `ap-debate.py --inline <file>` when all context fits in prompt files.
@@ -24,6 +24,8 @@ fi
 cd "$REPO_ROOT"
 claude -p \
   "${EXTRA_ARGS[@]}" \
+  --restricted \
+  --strict-mcp-config \
   --tools "" \
   --permission-mode plan \
   --permission-prompts none \

@@ -53,8 +53,9 @@ planning and Guardrail records only; it never authorizes implementation.
 
 5. **Wire `AGENTS.md` (mandatory discovery link)**:
    - A downloaded skill file is not automatic discovery. Add or merge the thin
-     constitution (~20–30 lines, see `templates/AGENTS.md`) into the repository's
-     `AGENTS.md` (or equivalent entry file) while preserving existing rules.
+     constitution (~20–30 lines, see `templates/AGENTS.md` in the AwesomePlan
+     source repository) into the repository's `AGENTS.md` (or equivalent entry
+     file) while preserving existing rules.
    - Point `AGENTS.md` to `.agents/skills/awesome-plan/SKILL.md` (repo-bundled)
      or the user's installed global skill (e.g.,
      `~/.agents/skills/awesome-plan/SKILL.md`), require reading

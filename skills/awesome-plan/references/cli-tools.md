@@ -64,9 +64,9 @@ status: verified
 ## 1. Preflight (Required Before Every Use)
 - Confirm target NIC and expected subnet exist:
   `ip -4 addr show dev eth-lab`
-- Confirm UDP ports 67/69 are not held by an unexpected process:
-  `ss -ulnp | grep -E ':(67|69)\b'`
-- On mismatch, do not run — set `status: stale` and stop.
+- Confirm UDP ports 67/69 are free or held only by this repo's `dnsmasq-lab.conf` instance (`grep` exit 1 / empty output means free and healthy):
+  `sudo ss -ulnp | grep -E ':(67|69)\b' || true`
+- On mismatch (unexpected NIC/subnet or unexpected process owning ports 67/69), do not run — set `status: stale` and stop.
 
 ## 2. Alive-Check & Reuse (Across Queues)
 - Check whether the expected instance is already running:
@@ -74,11 +74,11 @@ status: verified
 - If running with matching config, reuse it without restarting.
 
 ## 3. Start Procedure (Only When Not Running)
-- `sudo dnsmasq --conf-file=scripts/dnsmasq-lab.conf --pid-file=/tmp/dnsmasq-lab.pid`
+- `sudo dnsmasq --conf-file=scripts/dnsmasq-lab.conf --pid-file=/run/dnsmasq-lab.pid`
 
 ## 4. Explicit Stop & Reset Procedure
 - Verify the command line before killing to avoid PID-reuse accidents:
-  `PID="$(cat /tmp/dnsmasq-lab.pid)" && ps -p "$PID" -o args= | grep -q dnsmasq-lab.conf && sudo kill "$PID" && rm -f /tmp/dnsmasq-lab.pid`
+  `PID="$(cat /run/dnsmasq-lab.pid)" && ps -p "$PID" -o args= | grep -q dnsmasq-lab.conf && sudo kill "$PID" && sudo rm -f /run/dnsmasq-lab.pid`
 - Verify stopped:
   `pgrep -a dnsmasq | grep dnsmasq-lab.conf || true`
 

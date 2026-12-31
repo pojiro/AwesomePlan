@@ -2,7 +2,10 @@
 # Reference read-only adapter for Claude Code (`claude -p`).
 # Contract: <adapter> <prompt-file> <output-file> <repo-root>
 # Model/Effort env: AP_DEBATE_MODEL (or AP_CLAUDE_MODEL), AP_DEBATE_EFFORT (or AP_CLAUDE_EFFORT).
-# Security: restricts built-in tools strictly to Read,Grep,Glob (no Edit/Write/Bash).
+# Security:
+#   - --restricted confines file tools to <repo-root> and disables command/code/WebFetch tools & local settings.
+#   - --strict-mcp-config disables external/user MCP servers.
+#   - --tools "Read,Grep,Glob" + --permission-mode plan + --permission-prompts none.
 set -euo pipefail
 
 PROMPT_FILE="$1"
@@ -24,6 +27,8 @@ fi
 cd "$REPO_ROOT"
 claude -p \
   "${EXTRA_ARGS[@]}" \
+  --restricted \
+  --strict-mcp-config \
   --tools "Read,Grep,Glob" \
   --permission-mode plan \
   --permission-prompts none \

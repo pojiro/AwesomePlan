@@ -13,9 +13,14 @@ review (`Design Review`, `Impl Review`, or `Hawk's-Eye Review`).
   commands (e.g., `git diff`, `git status`, read-only test/check commands).
   It NEVER authorizes editing code, configs, or external/device state.
 - **No post-review auto-fix loop**: record findings, update any blocking marker,
-  and **stop** for human judgment. Remediation happens in a new approved Queue.
-- **Immutable record required**: always save the review output to
-  `plan/history/rev####.md` (next 4-digit ID by `max + 1`).
+  and **stop** for human judgment. Remediation happens in a new approved Queue
+  (which may edit the marked node itself while downstream dependents remain
+  blocked).
+- **Immutable record & optional `plan/`-only commit**: always save the review
+  output to `plan/history/rev####.md` (next 4-digit ID by `max + 1`). You may
+  immediately save `plan/history/rev####.md` and any attached `Open review`
+  marker with an explicit `plan/`-only local commit (`git add <plan-paths>`;
+  never `git push`) rather than waiting for the next Queue.
 
 ## 2. Input Isolation Contract
 
@@ -28,9 +33,11 @@ review (`Design Review`, `Impl Review`, or `Hawk's-Eye Review`).
   - Actual file contents, `git diff` range, and raw verification output
 - **No parent-agent framing**: NEVER pass the executing/parent agent's own
   interpretations, summaries, excuses, or justifications to reviewers.
-- **Chat agreements first**: if material agreements exist only in chat, record
-  them in `design.md` before launching the review so reviewers inspect primary
-  truth.
+- **Chat agreements first**: if material agreements already decided with the
+  human exist only in chat, transcribe them into `design.md` Decision Notes
+  before launching the review (recording already-agreed human decisions needs
+  no new Queue; authoring new unagreed design content requires a `design`
+  Queue).
 
 ## 3. Domain-Agnostic Orthogonal 3 Pillars
 
@@ -98,7 +105,9 @@ language-, framework-, or domain-specific rules to `plan/guardrail.md`
   structured self-check following the same pillars, but label both
   `plan/history/rev####.md` and the user report explicitly as
   **`Degraded Review (human inspection required)`**. Never claim equivalence to
-  independent review.
+  independent review, and **never let a `Degraded Review` clear an unresolved
+  `Open review: rev#### (fail)` marker** (require human acceptance or a true
+  independent re-review).
 
 ## 5. Verdicts, Concise Recording & `Open review` Blocking
 
@@ -118,6 +127,8 @@ language-, framework-, or domain-specific rules to `plan/guardrail.md`
   - Immediately attach `Open review: rev#### (fail)` to the reviewed `phase`,
     `design.md`, or `ws.md`.
   - While unresolved, that marker treats the target as an unsatisfied
-    `Depends on` prerequisite and blocks parent WS promotion to `completed`.
+    `Depends on` prerequisite and blocks parent WS promotion to `completed` (an
+    approved remediation Queue may still edit the marked node itself).
   - Clear the marker ONLY upon explicit human acceptance (recording the reason)
-    or a subsequent `pass` review.
+    or a subsequent **independent (non-degraded)** `pass` or `pass-with-notes`
+    review confirming resolution of the blocking defects.
