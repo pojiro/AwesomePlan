@@ -1,8 +1,8 @@
 # Awesome Plan (Personal Local-Only Fork)
 
-A personal, **local-only** customization of [Awesome Plan](https://github.com/awemorris/awesome-orchestration) by **Awe Morris**, built with deep respect for the original workflow and preserving its MIT License in full.
+A personal, **local-only** customization of [Awesome Plan](https://github.com/awemorris/awesome-orchestration) by **Awe Morris**.
 
-This `my-main` branch is my custom trunk for solo, local Git-backed projects (dropping GitHub Issues / Projects v2 synchronization). For the unmodified upstream project, switch to the `main` branch or visit [`awemorris/awesome-orchestration`](https://github.com/awemorris/awesome-orchestration).
+This `my-main` branch is my custom trunk for solo, local Git-backed projects (dropping GitHub sync). For the unmodified upstream project, switch to the `main` branch or visit [`awemorris/awesome-orchestration`](https://github.com/awemorris/awesome-orchestration).
 
 ## Usage
 
@@ -18,20 +18,22 @@ This `my-main` branch is my custom trunk for solo, local Git-backed projects (dr
 
 ### 2. Upgrade an Already-Adopted Repository
 
-Run the upgrader from **this source repository** in read-only `--dry-run` mode first:
+`scripts/ap-upgrade.py` lives in this `AwesomePlan` repo and can be run from **any directory** (it resolves the source from its own path and updates the repo passed to `--target`).
 
-```bash
-python3 /path/to/AwesomePlan/scripts/ap-upgrade.py --target /path/to/project
-```
+1. **Preview changes (read-only `--dry-run`, modifies nothing):**
+   ```bash
+   python3 /path/to/AwesomePlan/scripts/ap-upgrade.py --target /path/to/project
+   ```
+   *(Use `--target .` when running inside the target repo, and pass `--entry-file <relpath>` if it uses a file other than `AGENTS.md` such as `CLAUDE.md`.)*
+2. **Approve a lightweight 1-item maintenance `implement` Queue** in the target repo's `plan/queue.md` pinning the `SOURCE_SHA` printed in step 1.
+3. **Apply changes (no `git commit` inside the script):**
+   ```bash
+   python3 /path/to/AwesomePlan/scripts/ap-upgrade.py \
+     --target /path/to/project --apply --rev <SOURCE_SHA>
+   ```
+4. **Re-read and commit:** re-read the updated `agents/awesome-plan/SKILL.md`, then commit `agents/awesome-plan/` + `AGENTS.md` (Commit 1) and `plan/history/q####.md` + `plan/queue.md` (Commit 2).
 
-*(Pass `--entry-file <relpath>` if the target repo uses an alternate entry file such as `CLAUDE.md`.)*
-
-Follow `skills/awesome-plan/references/adoption.md` (**Upgrading an Existing vNext Repository**) from this source repository:
-1. Review the release notes and diffs printed by `--dry-run`.
-2. Approve a lightweight 1-item maintenance `implement` Queue pinning the printed `SOURCE_SHA`.
-3. Run `--apply --rev <sha>`, re-read the updated `agents/awesome-plan/SKILL.md`, and archive the upgrade in `plan/history/q####.md` with the standard 2-commit local Git flow.
-
-See [UPGRADING.md](UPGRADING.md) for per-release notes.
+See [adoption.md](skills/awesome-plan/references/adoption.md) for detailed upgrade/rollback steps and [UPGRADING.md](UPGRADING.md) for per-release notes.
 
 ### 3. Migrate a Legacy Local-Only Setup
 
