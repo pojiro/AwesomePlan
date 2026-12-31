@@ -3,7 +3,7 @@
 A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris/AwesomePlan) designed for solo/local Git-backed projects driven by AI coding agents.
 
 > **Looking for GitHub Issues / Projects v2 team synchronization?**
-> Switch to the `main` branch (or upstream [`awemorris/AwesomePlan`](https://github.com/awemorris/AwesomePlan)). This `feat/local-only-vnext` branch intentionally drops all GitHub sync, outbox, and Projects v2 machinery to keep daily runtime context small, crisp, and zero-dependency.
+> Switch to the `main` branch (or upstream [`awemorris/AwesomePlan`](https://github.com/awemorris/AwesomePlan)). This `my-main` branch intentionally drops all GitHub sync, outbox, and Projects v2 machinery to keep daily runtime context small, crisp, and zero-dependency.
 
 ## What Changed in `local-only vNext`
 
@@ -19,7 +19,7 @@ A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris
 ## Repository Layout
 
 ```text
-AwesomePlan/  (branch: feat/local-only-vnext)
+AwesomePlan/  (branch: my-main)
   LICENSE                                # Upstream MIT License preserved
   README.md                              # Overview, setup, and upstream differences
   VERSION                                # Current vNext release label (e.g., vNext.0)
