@@ -9,7 +9,7 @@ A lightweight, **local-only** fork of [AwesomePlan](https://github.com/awemorris
 
 - **Self-contained daily `SKILL.md` + 4 on-demand `references/` + stdlib `scripts/ap-debate.py`**: Removes ~42% GitHub-only boilerplate and splits out strictly triggered procedures (`adoption.md`, `review.md`, `cli-tools.md`, `debate.md`) while keeping daily safety rules and formats in `SKILL.md` (managed with **1 rule per bullet** and a **soft-trigger size baseline** instead of a cramped hard line cap).
 - **On-demand model-agnostic multi-agent debate**: `references/debate.md` + `scripts/ap-debate.py` run a bounded, read-only, turn-based 2-agent debate via explicit 3-argument CLI adapters (`<adapter> <prompt-file> <output-file> <repo-root>`, no hidden global config), using `mktemp -d` (`0700`), independent parallel Round 1, sliding-window turns, 5 scientific ground rules, and immutable `plan/history/deb####.md` archival.
-- **2-class file model & ultra-minimal metadata**: Strictly separates mutable **Living Nodes** (`master.md`, `ws.md`, `phase` [authoritative for Phase status], `design.md` with trailing Decision/Rejection Notes, `plan/tools/`) from **Immutable Logs** (`plan/history/q####.md`, `rev####.md`). Frontmatter uses only `id`, `type`, and `status` (plus `lifecycle` on `tool`); dependencies use body Markdown relative links (`Depends on: ...`). Drops `plan/.sync/state.json` and ever-growing global index tables.
+- **2-class file model & ultra-minimal metadata**: Strictly separates mutable **Living Nodes** (`master.md`, `ws.md`, `phase` [authoritative for Phase status], `design.md` with trailing Decision/Rejection Notes, `plan/tools/`) from **Immutable Logs** (`plan/history/q####.md`, `rev####.md`, `deb####.md`). Frontmatter uses only `id`, `type`, and `status` (plus `lifecycle` on `tool`); dependencies use body Markdown relative links (`Depends on: ...`). Drops `plan/.sync/state.json` and ever-growing global index tables.
 - **Two semantic Queue types + 1-pass linear flow + On-Demand Orthogonal 3-Pillar Review**:
   - `design` Queue (design docs & research reports only; zero code/config/`tool`-command/device edits) and `implement` Queue both finish in a single linear pass and print a factual 1-line status (`Review: Not run` / `Hawk's-Eye: Not run`).
   - Independent reviews (`Design Review`: 2 fresh agents, `Impl Review`: 1 fresh agent where Pillar 3 alone cannot `fail`, `Hawk's-Eye Review`: 1 fresh agent) run **only on explicit human request**, echo the `references/review.md` path on line 1, enforce strict input isolation, save `plan/history/rev####.md`, attach blocking `Open review: rev#### (fail)` markers on `fail`, and never auto-fix.
@@ -63,6 +63,10 @@ AwesomePlan/  (branch: feat/local-only-vnext)
 1. Copy or symlink `skills/awesome-plan/` to `~/.agents/skills/awesome-plan/` (or your agent's global skills directory).
 2. Copy or merge `templates/AGENTS.md` into `<target-repo>/AGENTS.md` (referencing your installed `awesome-plan` skill).
 3. Ask your agent to run first-time adoption using `references/adoption.md`.
+
+### Optional: Multi-Agent Debate Adapters
+
+`templates/debate-adapters/` is kept outside `skills/awesome-plan/` so adapter scripts require explicit inspection and opt-in. Copy the reference adapter(s) you want (e.g., `claude-readonly.sh`, `claude-textonly.sh`, `agy-plan.sh`) to a path you control, inspect their CLI isolation flags, `chmod +x` them, and pass their paths explicitly via `--agent-a` / `--agent-b` (see `templates/debate-adapters/README.md`).
 
 ## Non-Destructive Migration from Legacy `local-only` Awesome Plan
 

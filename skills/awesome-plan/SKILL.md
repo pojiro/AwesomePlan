@@ -103,7 +103,7 @@ Maintain at most one active Queue per repository with explicit `kind: design | i
 - Scope Snapshot: <exact phases/files & design.md commit SHA or ref>
 ```
 
-- **Pre-item checks**: before each item, verify active Queue, matching approval, no cancellation, unchanged material scope/design, verified `Depends on` real outputs in code/environment, absence of blocking `Open review` markers on prerequisites (remediation of a marked node itself is allowed), and no duplicate attempt. Material scope or design changes require reconciliation and re-approval.
+- **Pre-item checks**: before each item, verify active Queue, matching approval, no cancellation, unchanged material scope/design, verified `Depends on` real outputs in code/environment, absence of blocking `Open review` markers on prerequisites, the item's own `phase`, or its WS's `design.md` (remediation of a marked node itself is allowed), and no duplicate attempt. Material scope or design changes require reconciliation and re-approval.
 - **Post-crash inspection**: after any crash or interruption, inspect actual code and environment state before repeating migrations, CLI commands, or side effects.
 - **1-pass linear execution**: Approval → Execute & Verify (local fixes to failing builds/tests allowed inside scope/bounds) → Record → Stop. Do NOT automatically run Review or prompt for `review: on | off` on every Queue.
 - **Stopping bound (no fixed retry count)**: continue while new evidence or a new hypothesis advances work inside the timebox. Never force success via endless retries without new evidence. On exhausted bounds, missing prerequisites, or unexpected human decisions, mark the item `uncleared` with evidence, blockers, and a concrete **Resume Condition**, then continue independent authorized items unless told to stop.
@@ -141,12 +141,12 @@ Maintain at most one active Queue per repository with explicit `kind: design | i
 
 Finish once every item has a terminal outcome (`cleared`/`uncleared`) and recoverable evidence (including unstarted `uncleared` items):
 
-1. **Deliverable commit (local only; never `git push`)**: for `cleared` items with deliverable edits outside `plan/`, explicitly `git add <paths>` (never `-A`/`.`) and commit for real SHA(s); leave `uncleared` or shared-file edits uncommitted.
+1. **Deliverable commit (local only; never `git push`)**: for `cleared` items with deliverable edits outside `plan/`, explicitly `git add <paths>` (never `-A`/`.`) and commit for real SHA(s); leave `uncleared` or shared-file edits uncommitted and list those uncommitted paths in the completion report and `q####.md` footer.
 2. **Archive & reconcile**: write immutable `plan/history/q####.md` containing the approved snapshot, outcomes, deliverable SHAs (or base SHA + `[q####]` when none), and this minimum footer:
 
 ```markdown
 ## Outcome Facts & Optional Human Note
-- Queue Kind: design | implement | Items: <k/N cleared> | Commits: <SHAs>
+- Queue Kind: design | implement | Items: <k/N cleared> | Commits: <SHAs> | Uncommitted: <paths or None>
 - Review: <rev#### (verdict)> | Not run
 - Running Persistent Processes: <list + exact stop command> | None
 - Rule / Boundary Deviations (human-flagged only): None

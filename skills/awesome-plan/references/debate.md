@@ -89,25 +89,37 @@ python3 .agents/skills/awesome-plan/scripts/ap-debate.py \
     a short file-read pointer rather than raw `argv` to avoid `ps` exposure and
     `MAX_ARG_STRLEN`.
   - Optional env vars: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`,
-    `AP_DEBATE_MODEL`, `AP_DEBATE_EFFORT`, `AP_DEBATE_STATE_FILE`.
+    `AP_DEBATE_TIMEOUT` (effective per-turn timeout in whole seconds; adapters
+    with their own internal timeout should add a small margin such as `+30s` so
+    the orchestrator expires first), `AP_DEBATE_MODEL`, `AP_DEBATE_EFFORT`,
+    `AP_DEBATE_STATE_FILE`.
   - Exit code `0` and non-empty `<output-file>` denote success.
 - **Mandatory read-only adapter discipline**:
   - NEVER enable permission-bypass flags (`--dangerously-skip-permissions`,
     etc.) in debate adapters.
   - Enforce empirically verified read-only AND MCP-isolation flags for each
-    CLI (e.g., for Claude Code: `--restricted --strict-mcp-config` with
-    `--tools "Read,Grep,Glob"` or `--tools ""` plus `--permission-mode plan
-    --permission-prompts none`; for `agy`: short pointer prompt + `--mode plan
-    --sandbox` + session-only `--settings` denying `command`, `write_file`, and
-    `edit_file`).
+    CLI, and label any CLI whose isolation is incomplete honestly as
+    **best-effort**:
+    - Claude Code (`claude-readonly.sh` / `claude-textonly.sh`, empirically
+      verified): `--restricted --strict-mcp-config` with
+      `--tools "Read,Grep,Glob"` or `--tools ""` plus `--permission-mode plan
+      --permission-prompts none`.
+    - Antigravity CLI (`agy-plan.sh`, **best-effort isolation**): short pointer
+      prompt + `--mode plan --sandbox` + session-only `--settings` denying
+      `command`, `write_file`, `edit_file`, and `mcp(*)`. Empirically, current
+      `agy` CLI still leaves `read_file` (outside `<repo-root>`), `search_web`,
+      and subagent/workflow tools available, so use it only on trusted local
+      repositories without secrets.
 - **Secondary tamper check & honest limitations**: for Git repos
   (`TAMPER_CHECK=enabled`), the orchestrator snapshots `HEAD` SHA,
   `git status --porcelain --untracked-files=all`, `git diff HEAD` digest, and
   size-capped untracked file digests before Round 1 and after every turn,
   halting with `repo_modified_during_debate` on change or `tamper_check_failed`
-  if `git` fails mid-run. Note: this check covers tracked and non-ignored files
-  inside `<repo-root>` only (not gitignored files or paths outside
-  `<repo-root>`), so outside-repo protection depends on adapter isolation.
+  if `git` fails at startup or mid-run (fail-closed inside Git worktrees;
+  non-Git directories report `TAMPER_CHECK=disabled`). Note: this check covers
+  tracked and non-ignored files inside `<repo-root>` only (not gitignored files
+  or paths outside `<repo-root>`), so outside-repo protection depends on
+  adapter isolation.
 
 ## 4. Debate Protocol & 5 Scientific Ground Rules
 

@@ -16,7 +16,7 @@ explicitly via `--agent-a` / `--agent-b`.
 - `$1` (`<prompt-file>`): UTF-8 Markdown prompt for this turn (always passed via file to avoid shell interpolation).
 - `$2` (`<output-file>`): file path where the adapter writes the agent's UTF-8 Markdown response.
 - `$3` (`<repo-root>`): read-only target repository root.
-- Optional env vars provided by `ap-debate.py`: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`, `AP_DEBATE_MODEL` (from `--model-a`/`--model-b`), `AP_DEBATE_EFFORT` (from `--effort-a`/`--effort-b`), `AP_DEBATE_STATE_FILE`.
+- Optional env vars provided by `ap-debate.py`: `AP_DEBATE_DIR`, `AP_DEBATE_ROUND`, `AP_DEBATE_AGENT`, `AP_DEBATE_TIMEOUT` (effective per-turn timeout in whole seconds), `AP_DEBATE_MODEL` (from `--model-a`/`--model-b`), `AP_DEBATE_EFFORT` (from `--effort-a`/`--effort-b`), `AP_DEBATE_STATE_FILE`.
 - Success requires exit code `0` and a non-empty `<output-file>`.
 
 ## Mandatory Security Rules
@@ -30,4 +30,4 @@ explicitly via `--agent-a` / `--agent-b`.
 
 - `claude-readonly.sh` — Claude Code (`claude -p`) with `--restricted --strict-mcp-config --tools "Read,Grep,Glob" --permission-mode plan --permission-prompts none --max-budget-usd` (confines file reads to `<repo-root>`, blocks external MCP and write/shell tools; honors `AP_DEBATE_MODEL`/`AP_CLAUDE_MODEL` and `AP_DEBATE_EFFORT`/`AP_CLAUDE_EFFORT`).
 - `claude-textonly.sh` — Claude Code (`claude -p`) with `--restricted --strict-mcp-config --tools ""` (zero built-in or MCP tools; best paired with `ap-debate.py --inline <file>`; honors model & effort env vars).
-- `agy-plan.sh` — Antigravity CLI (`agy`) using a short `--print` pointer to `read_file` `<prompt-file>` (avoiding argv prompt leaks/`MAX_ARG_STRLEN`), `--mode plan --sandbox`, and session-only `--settings` denying `command`, `write_file`, and `edit_file` (honors `AP_DEBATE_MODEL`/`AP_AGY_MODEL` and `AP_DEBATE_EFFORT`/`AP_AGY_EFFORT`).
+- `agy-plan.sh` — Antigravity CLI (`agy`) (**best-effort isolation**): uses a short `--print` pointer to `read_file` `<prompt-file>` (avoiding argv prompt leaks/`MAX_ARG_STRLEN`), `--mode plan --sandbox`, and session-only `--settings` denying `command`, `write_file`, `edit_file`, and `mcp(*)`, plus `AP_DEBATE_TIMEOUT + 30s` print-timeout margin (honors `AP_DEBATE_MODEL`/`AP_AGY_MODEL`, `AP_DEBATE_EFFORT`/`AP_AGY_EFFORT`, and `AP_AGY_PRINT_TIMEOUT`). Note: empirically, current `agy` CLI still exposes `read_file` outside `<repo-root>`, `search_web`, and subagent/workflow tools; use only on trusted local repos without secrets.

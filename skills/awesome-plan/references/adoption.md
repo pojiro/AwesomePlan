@@ -30,9 +30,10 @@ planning and Guardrail records only; it never authorizes implementation.
      `plan/guardrail.md`. Do not perform unrelated style rewrites during
      adoption.
    - If the repository already has repeatable stateful CLI/device scripts, note
-     candidate Living `tool` nodes for `plan/tools/` (see
-     `references/cli-tools.md`; mark `draft` until Preflight and execution are
-     verified inside an approved `implement` Queue).
+     candidate Living `tool` nodes in planning docs only (see
+     `references/cli-tools.md`; do not create `plan/tools/t###-*.md` files
+     until Preflight and execution are verified inside an approved `implement`
+     Queue).
 
 4. **Initialize `plan/` records**:
    - Create `plan/config.md` (15–20 lines: project ID, `local-only` mode,

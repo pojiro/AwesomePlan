@@ -124,11 +124,14 @@ language-, framework-, or domain-specific rules to `plan/guardrail.md`
 - **Blocking marker on `fail`**:
   - Do NOT rewrite past `plan/history/q####.md` logs or silently flip archived
     outcomes.
-  - Immediately attach `Open review: rev#### (fail)` to the reviewed `phase`,
-    `design.md`, or `ws.md`.
+  - Immediately attach `Open review: rev#### (fail)` at the top of the body
+    (right below YAML frontmatter) on the reviewed `phase`, `design.md`, or
+    `ws.md`.
   - While unresolved, that marker treats the target as an unsatisfied
-    `Depends on` prerequisite and blocks parent WS promotion to `completed` (an
-    approved remediation Queue may still edit the marked node itself).
+    `Depends on` prerequisite, blocks `implement` Queues for Phases governed by
+    a marked `design.md` (and on the marked `phase` itself), and blocks parent
+    WS promotion to `completed` (an approved remediation Queue may still edit
+    the marked node itself).
   - Clear the marker ONLY upon explicit human acceptance (recording the reason)
     or a subsequent **independent (non-degraded)** `pass` or `pass-with-notes`
     review confirming resolution of the blocking defects.

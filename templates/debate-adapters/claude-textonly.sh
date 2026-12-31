@@ -23,7 +23,7 @@ fi
 
 cd "$REPO_ROOT"
 claude -p \
-  "${EXTRA_ARGS[@]}" \
+  ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
   --restricted \
   --strict-mcp-config \
   --tools "" \

@@ -297,6 +297,13 @@ def read_inline_files(
     return items
 
 
+def safe_fence(text: str, min_len: int = 4) -> str:
+    """Return a backtick fence strictly longer than any backtick run inside text."""
+    runs = re.findall(r"`+", text)
+    longest = max((len(r) for r in runs), default=0)
+    return "`" * max(min_len, longest + 1)
+
+
 def build_prompt(
     *,
     topic: str,
@@ -333,10 +340,12 @@ def build_prompt(
         parts.append("")
         parts.append("## Primary Context Files (Inlined)")
         for display, content in inline_files:
+            body = content.rstrip("\n")
+            fence = safe_fence(body, min_len=4)
             parts.append(f"### File: `{display}`")
-            parts.append("```markdown")
-            parts.append(content.rstrip("\n"))
-            parts.append("```")
+            parts.append(f"{fence}markdown")
+            parts.append(body)
+            parts.append(fence)
 
     if ref_paths:
         parts.append("")
@@ -355,12 +364,20 @@ def build_prompt(
         parts.append("")
         parts.append(f"## Recent Debate Turns (Sliding Window — Round {round_num})")
         if own_prev_text is not None:
+            own_body = own_prev_text.rstrip("\n")
+            own_fence = safe_fence(own_body, min_len=4)
             parts.append(f"### Your Previous Turn (`{own_prev_label}`)")
-            parts.append(own_prev_text.rstrip("\n"))
+            parts.append(f"{own_fence}markdown")
+            parts.append(own_body)
+            parts.append(own_fence)
         if partner_prev_text is not None:
+            partner_body = partner_prev_text.rstrip("\n")
+            partner_fence = safe_fence(partner_body, min_len=4)
             parts.append("")
             parts.append(f"### Partner's Latest Turn (`{partner_prev_label}`)")
-            parts.append(partner_prev_text.rstrip("\n"))
+            parts.append(f"{partner_fence}markdown")
+            parts.append(partner_body)
+            parts.append(partner_fence)
         if older_archive_paths:
             parts.append("")
             parts.append(
@@ -405,6 +422,7 @@ def run_adapter(
     env["AP_DEBATE_DIR"] = str(debate_dir)
     env["AP_DEBATE_ROUND"] = str(round_num)
     env["AP_DEBATE_AGENT"] = slot
+    env["AP_DEBATE_TIMEOUT"] = str(max(1, int(timeout_sec)))
     env["AP_DEBATE_STATE_FILE"] = str(debate_dir / f"state-{slot}.txt")
     if model_name:
         env["AP_DEBATE_MODEL"] = model_name
@@ -620,11 +638,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         default=0,
         help="Optional total wall-clock timeout in seconds across all rounds (0 = disabled)",
     )
-    parser.add_argument(
-        "--cleanup",
-        action="store_true",
-        help="Remove temporary debate directory on exit (default: preserve for transcript inspection)",
-    )
     args = parser.parse_args(argv)
 
     if args.max_rounds < 1:
@@ -667,10 +680,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     tamper_enabled = is_git_worktree(repo_root)
     baseline_snap: Optional[Dict[str, Any]] = None
+    startup_tamper_failed = False
     if tamper_enabled:
         baseline_snap = git_repo_snapshot(repo_root)
         if baseline_snap is None:
-            tamper_enabled = False
+            startup_tamper_failed = True
     tamper_check_label = "enabled" if tamper_enabled else "disabled"
 
     turns: List[Dict[str, Any]] = []
@@ -766,9 +780,6 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"ROUNDS_COMPLETED={rounds_completed}")
         print(f"SUMMARY_FILE={summary_path}")
 
-        if args.cleanup:
-            shutil.rmtree(debate_dir, ignore_errors=True)
-
         if exit_code_override is not None:
             return exit_code_override
         return 0 if final_status == "converged" or stop_reason == "max_rounds_reached" else 2
@@ -778,6 +789,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             f"DEBATE_DIR={debate_dir} (progress: {debate_dir / 'progress.log'}, "
             f"tamper_check: {tamper_check_label})"
         )
+        if startup_tamper_failed:
+            tamper_diff = "Git baseline tamper snapshot failed at startup inside a Git worktree."
+            final_status = "stopped"
+            stop_reason = "tamper_check_failed"
+            progress.emit("ALERT: tamper_check_failed at startup; halting before Round 1!")
+            return finalize_and_report()
         progress.emit(
             f"[Round 1/{args.max_rounds}] Starting parallel opening: "
             f"a ({name_a}) & b ({name_b})..."
